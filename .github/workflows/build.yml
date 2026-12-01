@@ -57,8 +57,8 @@ jobs:
             sed -i "s|namespace '.*'|namespace '$PKG_NAME'|g" app/build.gradle
             sed -i "s|versionName \".*\"|versionName \"$VERSION_NAME\"|g" app/build.gradle
             
-            # HAPUS BARIS "package ..." DI SEMUA FILE KOTLIN
-            find app/src/main/java -name "*.kt" -exec sed -i '/^package /d' {} +
+            # JANGAN hapus package declaration — diperlukan untuk resolusi class
+            # find app/src/main/java -name "*.kt" -exec sed -i '/^package /d' {} +
           fi
 
       - name: Force Custom Icon Auto-Resize

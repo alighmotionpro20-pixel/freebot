@@ -59,4 +59,8 @@ class VpnServiceCore : VpnService() {
         try { vpnInterface?.close() } catch (e: Exception) {}
         super.onDestroy()
     }
+
+    override fun onBind(intent: Intent?): IBinder? {
+        return null
+    }
 }
