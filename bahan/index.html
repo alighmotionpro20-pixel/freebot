@@ -637,13 +637,13 @@
 <div class="type-overlay" id="typeOverlay"></div>
 
 <div class="type-menu" id="typeMenu">
-  <div class="type-item" data-type="SSH">SSH <span class="badge-tag tag-native">NATIVE</span></div>
-  <div class="type-item" data-type="DNSTT + SSH">DNSTT + SSH <span class="badge-tag tag-native">NATIVE</span></div>
-  <div class="type-item" data-type="VMess">VMess <span class="badge-tag tag-xray">XRAY</span></div>
-  <div class="type-item" data-type="VLESS">VLESS <span class="badge-tag tag-xray">XRAY</span></div>
-  <div class="type-item" data-type="Trojan">Trojan <span class="badge-tag tag-xray">XRAY</span></div>
-  <div class="type-item" data-type="WireGuard">WireGuard <span class="badge-tag tag-xray">XRAY</span></div>
-  <div class="type-item" data-type="Hysteria2">Hysteria2 <span class="badge-tag tag-new">NEW</span></div>
+  <div class="type-item" data-type="SSH" onclick="pickType('SSH')">SSH <span class="badge-tag tag-native">NATIVE</span></div>
+  <div class="type-item" data-type="DNSTT + SSH" onclick="pickType('DNSTT + SSH')">DNSTT + SSH <span class="badge-tag tag-native">NATIVE</span></div>
+  <div class="type-item" data-type="VMess" onclick="pickType('VMess')">VMess <span class="badge-tag tag-xray">XRAY</span></div>
+  <div class="type-item" data-type="VLESS" onclick="pickType('VLESS')">VLESS <span class="badge-tag tag-xray">XRAY</span></div>
+  <div class="type-item" data-type="Trojan" onclick="pickType('Trojan')">Trojan <span class="badge-tag tag-xray">XRAY</span></div>
+  <div class="type-item" data-type="WireGuard" onclick="pickType('WireGuard')">WireGuard <span class="badge-tag tag-xray">XRAY</span></div>
+  <div class="type-item" data-type="Hysteria2" onclick="pickType('Hysteria2')">Hysteria2 <span class="badge-tag tag-new">NEW</span></div>
 </div>
 
 <div class="overlay" id="overlay"></div>
@@ -1097,6 +1097,12 @@
     typeMenu.classList.add("open");
   }
 
+  function pickType(typeName) {
+    currentAddType = typeName;
+    closeTypeMenu();
+    openSheet(null);
+  }
+
   function closeTypeMenu() {
     typeOverlay.classList.remove("open");
     typeMenu.classList.remove("open");
@@ -1105,14 +1111,8 @@
   btnAddTop.addEventListener("click", openTypeMenu);
   typeOverlay.addEventListener("click", closeTypeMenu);
 
-  // Event delegation: klik pada type-item (atau anaknya, misal span badge)
-  typeMenu.addEventListener("click", function(ev) {
-    var item = ev.target.closest(".type-item");
-    if (!item) return;
-    currentAddType = item.getAttribute("data-type");
-    closeTypeMenu();
-    setTimeout(function(){ openSheet(null); }, 150);
-  });
+  // Klik langsung pada setiap type-item via onclick inline (lebih andal di WebView)
+  // Handler ditetapkan pada setiap elemen .type-item di bawah
 
   f.type.addEventListener("change", function(){
     currentAddType = f.type.value;
