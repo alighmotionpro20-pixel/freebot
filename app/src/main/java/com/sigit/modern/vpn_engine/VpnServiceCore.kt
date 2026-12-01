@@ -15,12 +15,6 @@ import android.os.ParcelFileDescriptor
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import com.sigit.modern.R
-import libdarktunnel.Ia
-import libdarktunnel.Ib
-import libdarktunnel.Libdarktunnel
-import libdarktunnel.Ca
-import libdarktunnel.Ma
-import libdarktunnel.Rb
 
 class VpnServiceCore : android.net.VpnService() {
 
@@ -29,10 +23,15 @@ class VpnServiceCore : android.net.VpnService() {
     private var tunnelThread: Thread? = null
     private var isRunning = false
     private var currentConfigJson: String? = null
-    private var caInstance: Ca? = null
-    private var maInstance: Ma? = null
+    private var maRef: Long = 0
 
     private val handler by lazy { android.os.Handler(Looper.getMainLooper()) }
+
+    companion object {
+        init {
+            System.loadLibrary("gojni")
+        }
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val configJson = intent?.getStringExtra("CONFIG_JSON") ?: ""
@@ -103,16 +102,7 @@ class VpnServiceCore : android.net.VpnService() {
 
         // Initialize libdarktunnel (Go core via JNI)
         try {
-            val filesDir = applicationContext.filesDir.absolutePath
-            val appVersion = "1.0.0"
-            Libdarktunnel.r(32L, filesDir, appVersion)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-
-        // Create Ca config object from JSON
-        try {
-            caInstance = Libdarktunnel.newCa(configJson)
+            nativeLibdarktunnelInit()
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -140,64 +130,14 @@ class VpnServiceCore : android.net.VpnService() {
         val tunInput = java.io.FileInputStream(vpnInterface!!.fileDescriptor)
         val tunOutput = java.io.FileOutputStream(vpnInterface!!.fileDescriptor)
 
-        // Create callback implementations for Go callbacks
-        val callbackIa = object : Ia {
-            override fun a(msg: String) {
-                handler.post {
-                    updateStatus(msg)
-                    updateNotification("Tersambung", android.R.drawable.ic_media_play)
-                    VpnStateManager(this@VpnServiceCore).markConnected(currentConfigJson ?: "")
-                }
-            }
-
-            override fun b(msg: String) {
-                handler.post {
-                    updateStatus(msg)
-                }
-            }
-
-            override fun c(msg: String) {
-                handler.post {
-                    updateStatus(msg)
-                    if (msg.contains("error", ignoreCase = true) || msg.contains("fail", ignoreCase = true)) {
-                        updateNotification("Error: $msg", android.R.drawable.ic_dialog_alert)
-                        VpnStateManager(this@VpnServiceCore).markDisconnected()
-                    }
-                }
-            }
-        }
-
-        val callbackIb = object : Ib {
-            override fun a(bytes: Long) {
-                handler.post {
-                    updateStatus("Transfer: $bytes bytes")
-                }
-            }
-
-            override fun b() {
-                handler.post {
-                    updateStatus("Tunnel connection closed")
-                }
-            }
-        }
+        // Get file descriptor integer value via reflection
+        val tunFd = getFileDescriptorInt(vpnInterface!!)
 
         // Create Ma tunnel manager via libdarktunnel JNI
-        var maInstance: Ma? = null
+        var maRef: Long = 0
         try {
-            val tunFd = vpnInterface!!.fileDescriptor
-            val fdField = java.io.FileDescriptor::class.java.getDeclaredField("fd")
-            fdField.isAccessible = true
-            val tunFdLong = fdField.getInt(tunFd).toLong()
-            maInstance = Libdarktunnel.newMa(
-                callbackIa,
-                callbackIb,
-                tunFdLong,
-                configJson,
-                1500L,
-                0L,
-                "SOCKS5"
-            )
-            this.maInstance = maInstance
+            maRef = nativeLibdarktunnelNewMa(tunFd, configJson, 1500L, 0L, "SOCKS5")
+            this.maRef = maRef
         } catch (e: Exception) {
             e.printStackTrace()
             handler.post {
@@ -208,9 +148,9 @@ class VpnServiceCore : android.net.VpnService() {
             return
         }
 
-        // Start tunnel via Ma.start()
+        // Start tunnel via nativeLibdarktunnelStart
         try {
-            maInstance!!.start(configJson)
+            nativeLibdarktunnelStart(maRef, configJson)
             handler.post {
                 updateNotification("Tersambung via Dark Tunnel", android.R.drawable.ic_media_play)
                 VpnStateManager(this@VpnServiceCore).markConnected(currentConfigJson ?: "")
@@ -257,13 +197,15 @@ class VpnServiceCore : android.net.VpnService() {
         tunnelThread?.interrupt()
         tunnelThread = null
 
+        // Stop libdarktunnel tunnel manager
         try {
-            maInstance?.stop()
+            if (maRef != 0L) {
+                nativeLibdarktunnelStop(maRef)
+            }
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        maInstance = null
-        caInstance = null
+        maRef = 0
 
         try { vpnInterface?.close() } catch (e: Exception) {}
         vpnInterface = null
