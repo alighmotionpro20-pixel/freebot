@@ -1105,12 +1105,13 @@
   btnAddTop.addEventListener("click", openTypeMenu);
   typeOverlay.addEventListener("click", closeTypeMenu);
 
-  typeMenu.querySelectorAll(".type-item").forEach(function(item) {
-    item.addEventListener("click", function() {
-      currentAddType = this.getAttribute("data-type");
-      closeTypeMenu();
-      setTimeout(function(){ openSheet(null); }, 150);
-    });
+  // Event delegation: klik pada type-item (atau anaknya, misal span badge)
+  typeMenu.addEventListener("click", function(ev) {
+    var item = ev.target.closest(".type-item");
+    if (!item) return;
+    currentAddType = item.getAttribute("data-type");
+    closeTypeMenu();
+    setTimeout(function(){ openSheet(null); }, 150);
   });
 
   f.type.addEventListener("change", function(){
