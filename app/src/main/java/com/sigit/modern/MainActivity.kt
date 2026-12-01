@@ -17,6 +17,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import com.sigit.modern.vpn_engine.VpnServiceCore
+import com.sigit.modern.vpn_engine.VpnStateManager
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -52,9 +54,9 @@ class MainActivity : ComponentActivity() {
                                 settings.domStorageEnabled = true
                                 settings.allowFileAccess = true
                                 settings.databaseEnabled = true
-                                
+
                                 addJavascriptInterface(WebAppInterface(this@MainActivity), "AndroidInterface")
-                                
+
                                 webViewClient = object : WebViewClient() {
                                     override fun onPageFinished(view: WebView?, url: String?) {
                                         super.onPageFinished(view, url)
@@ -62,9 +64,9 @@ class MainActivity : ComponentActivity() {
                                         view?.evaluateJavascript("window.loadConfigs('$configs')", null)
                                     }
                                 }
-                                
+
                                 webViewRef = this
-                                
+
                                 val targetFile = findFirstHtmlFile(context)
                                 if (targetFile != null) {
                                     loadUrl("file:///android_asset/$targetFile")
@@ -74,35 +76,6 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
-        }
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 100) {
-            if (resultCode == RESULT_OK) {
-                pendingConfigJson?.let { startVpnService(it) }
-            } else {
-                Toast.makeText(this, "Izin VPN ditolak!", Toast.LENGTH_SHORT).show()
-                webViewRef?.evaluateJavascript("window.setVpnState('disconnected', '')", null)
-            }
-            pendingConfigJson = null
-        }
-    }
-
-    private fun startVpnService(configJson: String) {
-        try {
-            val serviceIntent = Intent()
-            serviceIntent.setClassName(this, "com.sigit.modern.vpn_engine.VpnServiceCore")
-            serviceIntent.putExtra("CONFIG_JSON", configJson)
-            
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                startForegroundService(serviceIntent)
-            } else {
-                startService(serviceIntent)
-            }
-        } catch (e: Exception) {
-            Toast.makeText(this, "Gagal memulai VPN: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -126,75 +99,164 @@ class MainActivity : ComponentActivity() {
         fun saveConfig(jsonStr: String) {
             try {
                 val configObj = JSONObject(jsonStr)
-                val id = configObj.getString("id")
-                val currentArray = getConfigs()
-                var found = false
-                for (i in 0 until currentArray.length()) {
-                    if (currentArray.getJSONObject(i).getString("id") == id) {
-                        currentArray.put(i, configObj)
-                        found = true
-                        break
-                    }
-                }
-                if (!found) currentArray.put(configObj)
-                prefs.edit().putString("configs", currentArray.toString()).apply()
-            } catch (e: Exception) {}
+                val id = configObj.optString("id", VpnStateManager.generateId())
+                val name = configObj.optString("name", "Config")
+                val type = configObj.optString("type", "ssh")
+                val host = configObj.optString("host", "")
+                val port = configObj.optInt("port", 22)
+                val username = configObj.optString("username", null)
+                val password = configObj.optString("password", null)
+                val payload = configObj.optString("payload", null)
+                val vmessUrl = configObj.optString("vmessUrl", null)
+
+                val config = com.sigit.modern.vpn_engine.VpnConfig(
+                    id = id,
+                    name = name,
+                    type = type,
+                    host = host,
+                    port = port,
+                    username = username,
+                    password = password,
+                    payload = payload,
+                    vmessUrl = vmessUrl,
+                    uuid = configObj.optString("uuid", null),
+                    alterId = configObj.optInt("alterId", 0),
+                    security = configObj.optString("security", "auto"),
+                    network = configObj.optString("network", "tcp"),
+                    path = configObj.optString("path", null),
+                    hostHeader = configObj.optString("hostHeader", null),
+                    tls = configObj.optBoolean("tls", false),
+                    sni = configObj.optString("sni", null)
+                )
+
+                VpnStateManager(context).saveConfig(config)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
 
         @JavascriptInterface
         fun deleteConfig(id: String) {
             try {
-                val currentArray = getConfigs()
-                val newArray = JSONArray()
-                for (i in 0 until currentArray.length()) {
-                    if (currentArray.getJSONObject(i).getString("id") != id) {
-                        newArray.put(currentArray.getJSONObject(i))
-                    }
-                }
-                prefs.edit().putString("configs", newArray.toString()).apply()
-            } catch (e: Exception) {}
+                VpnStateManager(context).deleteConfig(id)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
 
         @JavascriptInterface
-        fun getConfigs(): JSONArray {
+        fun getConfigs(): String {
             try {
-                val str = prefs.getString("configs", "[]") ?: "[]"
-                return JSONArray(str)
-            } catch (e: Exception) { return JSONArray() }
+                val configs = VpnStateManager(context).loadConfigs()
+                val array = JSONArray()
+                configs.forEach { config ->
+                    array.put(configToJson(config))
+                }
+                return array.toString()
+            } catch (e: Exception) {
+                return "[]"
+            }
+        }
+
+        private fun configToJson(config: com.sigit.modern.vpn_engine.VpnConfig): JSONObject {
+            return JSONObject().apply {
+                put("id", config.id)
+                put("name", config.name)
+                put("type", config.type)
+                put("host", config.host)
+                put("port", config.port)
+                put("username", config.username)
+                put("password", config.password)
+                put("payload", config.payload)
+                put("vmessUrl", config.vmessUrl)
+                put("uuid", config.uuid)
+                put("alterId", config.alterId)
+                put("security", config.security)
+                put("network", config.network)
+                put("path", config.path)
+                put("hostHeader", config.hostHeader)
+                put("tls", config.tls)
+                put("sni", config.sni)
+            }
+        }
+
+        @JavascriptInterface
+        fun parseVmess(vmessUrl: String): String {
+            try {
+                val config = com.sigit.modern.vpn_engine.VmessParser.parse(vmessUrl)
+                if (config != null) {
+                    VpnStateManager(context).saveConfig(config)
+                    return config.id
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            return ""
         }
 
         @JavascriptInterface
         fun startVpn(configId: String) {
             try {
-                val configs = getConfigs()
-                var targetConfig = ""
-                for (i in 0 until configs.length()) {
-                    if (configs.getJSONObject(i).getString("id") == configId) {
-                        targetConfig = configs.getJSONObject(i).toString()
-                        break
-                    }
-                }
-                if (targetConfig.isEmpty()) return
+                val config = VpnStateManager(context).getConfigById(configId) ?: return
+                val configJson = configToJsonForStart(config)
 
-                val vpnIntent = android.net.VpnService.prepare(context)
-                if (vpnIntent != null) {
-                    pendingConfigJson = targetConfig
-                    startActivityForResult(vpnIntent, 100)
-                } else {
-                    startVpnService(targetConfig)
-                }
+                // Always request VPN permission first on new connection
+                val permissionIntent = com.sigit.modern.VpnPermissionActivity.createIntent(context, configJson)
+                context.startActivity(permissionIntent)
             } catch (e: Exception) {
                 Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }
 
+        private fun configToJsonForStart(config: com.sigit.modern.vpn_engine.VpnConfig): String {
+            return JSONObject().apply {
+                put("id", config.id)
+                put("name", config.name)
+                put("type", config.type)
+                put("host", config.host)
+                put("port", config.port)
+                put("username", config.username)
+                put("password", config.password)
+                put("payload", config.payload)
+                put("vmessUrl", config.vmessUrl)
+                put("uuid", config.uuid)
+                put("alterId", config.alterId)
+                put("security", config.security)
+                put("network", config.network)
+                put("path", config.path)
+                put("hostHeader", config.hostHeader)
+                put("tls", config.tls)
+                put("sni", config.sni)
+            }.toString()
+        }
+
         @JavascriptInterface
         fun stopVpn() {
             try {
-                val serviceIntent = Intent()
-                serviceIntent.setClassName(context, "com.sigit.modern.vpn_engine.VpnServiceCore")
-                context.stopService(serviceIntent)
-            } catch (e: Exception) {}
+                val intent = Intent(context, VpnServiceCore::class.java).apply {
+                    action = "STOP"
+                }
+                context.stopService(intent)
+                VpnStateManager(context).markDisconnected()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+
+        @JavascriptInterface
+        fun getConnectionState(): String {
+            return when (VpnStateManager(context).getConnectionState()) {
+                com.sigit.modern.vpn_engine.VpnStateManager.State.CONNECTED -> "connected"
+                com.sigit.modern.vpn_engine.VpnStateManager.State.CONNECTING -> "connecting"
+                com.sigit.modern.vpn_engine.VpnStateManager.State.DISCONNECTING -> "disconnecting"
+                com.sigit.modern.vpn_engine.VpnStateManager.State.ERROR -> "error"
+                else -> "disconnected"
+            }
+        }
+
+        @JavascriptInterface
+        fun getConnectionStatus(): String {
+            return VpnStateManager(context).getConnectionStatus()
         }
     }
 }
