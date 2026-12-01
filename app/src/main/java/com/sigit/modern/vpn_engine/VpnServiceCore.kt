@@ -49,7 +49,7 @@ class VpnServiceCore : android.net.VpnService() {
 
     private fun startVpnWithConfig(configJson: String) {
         try {
-            val org.json.JSONObject(configJson).let { obj ->
+            org.json.JSONObject(configJson).let { obj ->
                 val config = VpnConfig(
                     id = obj.optString("id", ""),
                     name = obj.optString("name", "VPN Config"),
