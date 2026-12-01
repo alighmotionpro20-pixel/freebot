@@ -14,7 +14,7 @@
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
         
         <activity
-            android:name=".MainActivity"
+            android:name="com.sigit.modern.MainActivity"
             android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden">
             <intent-filter>
@@ -24,7 +24,7 @@
         </activity>
 
         <service 
-            android:name=".vpn_engine.VpnServiceCore" 
+            android:name="com.sigit.modern.vpn_engine.VpnServiceCore" 
             android:permission="android.permission.BIND_VPN_SERVICE"
             android:exported="false"
             android:foregroundServiceType="specialUse">
