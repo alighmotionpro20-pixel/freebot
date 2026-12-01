@@ -184,11 +184,14 @@ class VpnServiceCore : android.net.VpnService() {
         // Create Ma tunnel manager via libdarktunnel JNI
         var maInstance: Ma? = null
         try {
-            val tunFd = vpnInterface!!.fileDescriptor.toInt().toLong()
+            val tunFd = vpnInterface!!.fileDescriptor
+            val fdField = java.io.FileDescriptor::class.java.getDeclaredField("fd")
+            fdField.isAccessible = true
+            val tunFdLong = fdField.getInt(tunFd).toLong()
             maInstance = Libdarktunnel.newMa(
                 callbackIa,
                 callbackIb,
-                tunFd,
+                tunFdLong,
                 configJson,
                 1500L,
                 0L,
