@@ -1,0 +1,22 @@
+# Built application files
+*.apk
+*.aab
+
+# Gradle
+.gradle/
+build/
+
+# Local config
+local.properties
+
+# Native build artifacts
+.cxx/
+*.o
+*.so
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
