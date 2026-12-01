@@ -1,6 +1,5 @@
 package go;
 
-import android.content.Context;
 import java.lang.ref.PhantomReference;
 import java.lang.ref.ReferenceQueue;
 import java.util.Arrays;
@@ -27,7 +26,7 @@ public class Seq {
         public GoRef(int i, GoObject goObject, GoRefQueue goRefQueue) {
             super(goObject, goRefQueue);
             if (i > 0) {
-                throw new RuntimeException(i + "GoRef instantiated with a Java refnum ");
+                throw new RuntimeException(Integer.toString(i) + "GoRef instantiated with a Java refnum");
             }
             this.refnum = i;
         }
@@ -68,23 +67,17 @@ public class Seq {
 
         public Ref(int i, Object obj) {
             if (i < 0) {
-                throw new RuntimeException(i + "Ref instantiated with a Go refnum ");
+                throw new RuntimeException(Integer.toString(i) + "Ref instantiated with a Go refnum");
             }
             this.refnum = i;
             this.refcnt = 0;
             this.obj = obj;
         }
 
-        public static int access$110(Ref ref) {
-            int i = ref.refcnt;
-            ref.refcnt = i - 1;
-            return i;
-        }
-
         public void inc() {
             int i = this.refcnt;
             if (i == Integer.MAX_VALUE) {
-                throw new RuntimeException(new StringBuilder("refnum ").append(this.refnum).append(" overflow").toString());
+                throw new RuntimeException("refnum " + this.refnum + " overflow");
             }
             this.refcnt = i + 1;
         }
@@ -152,7 +145,7 @@ public class Seq {
 
         public void put(int i, Ref ref) {
             if (ref == null) {
-                throw new RuntimeException(i + "put a null ref (with key ").append(")").toString());
+                throw new RuntimeException(Integer.toString(i) + "put a null ref (with key )");
             }
             int binarySearch = Arrays.binarySearch(this.keys, 0, this.next, i);
             if (binarySearch >= 0) {
@@ -162,7 +155,7 @@ public class Seq {
                     this.live++;
                 }
                 if (refArr[binarySearch] != ref) {
-                    throw new RuntimeException(i + "replacing an existing ref (with key ").append(")").toString());
+                    throw new RuntimeException(Integer.toString(i) + "replacing an existing ref (with key )");
                 }
                 return;
             }
@@ -319,7 +312,7 @@ public class Seq {
 
     public static void trackGoRef(int i, GoObject goObject) {
         if (i > 0) {
-            throw new RuntimeException(i + "trackGoRef called with Java refnum ");
+            throw new RuntimeException(Integer.toString(i) + "trackGoRef called with Java refnum");
         }
         goRefQueue.track(i, goObject);
     }
