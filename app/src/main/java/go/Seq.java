@@ -7,4 +7,7 @@ public class Seq {
 
     public interface Proxy extends GoObject {
     }
+
+    public static void touch() {
+    }
 }
