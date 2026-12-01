@@ -1082,7 +1082,7 @@
       f.tls.value        = "none";
       f.sni.value        = "";
     }
-    showFieldsForType(currentAddType);
+    showFieldsForType(s.type || "SSH");
     overlay.classList.add("open");
     sheet.classList.add("open");
   }
@@ -1232,6 +1232,39 @@
 
     window.updateLog("[INIT] Memulai inisialisasi koneksi ke " + label + "...", "info");
 
+    // Start polling connection status from native
+    var pollInterval = setInterval(function() {
+      try {
+        if (window.AndroidInterface && typeof window.AndroidInterface.getConnectionState === "function") {
+          var state = window.AndroidInterface.getConnectionState();
+          var status = window.AndroidInterface.getConnectionStatus ? window.AndroidInterface.getConnectionStatus() : "";
+          
+          if (state === "connected") {
+            clearInterval(pollInterval);
+            updateFabUI('connected', status || "Connected");
+            window.updateLog("[OK] Tunnel established. Autentikasi berhasil.", "ok");
+          } else if (state === "error") {
+            clearInterval(pollInterval);
+            updateFabUI('disconnected');
+            window.updateLog("[ERR] " + (status || "Koneksi gagal"), "err");
+          } else if (state === 'disconnected' && vpnState === 'connecting') {
+            // Still connecting, keep polling
+          }
+        }
+      } catch(e) {
+        // Ignore polling errors
+      }
+    }, 2000);
+
+    // Stop polling after 30 seconds timeout
+    setTimeout(function() {
+      clearInterval(pollInterval);
+      if (vpnState === 'connecting') {
+        updateFabUI('disconnected');
+        window.updateLog("[ERR] Koneksi timeout setelah 30 detik", "err");
+      }
+    }, 30000);
+
     try {
       if (window.AndroidInterface && typeof window.AndroidInterface.startVpn === "function"){
         window.AndroidInterface.startVpn(id);
@@ -1245,6 +1278,7 @@
         }, 2500);
       }
     } catch(e){
+      clearInterval(pollInterval);
       updateFabUI('disconnected');
       window.updateLog("[ERR] Gagal memanggil native interface: " + e.message, "err");
     }
