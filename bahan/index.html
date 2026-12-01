@@ -1097,11 +1097,80 @@
     typeMenu.classList.add("open");
   }
 
-  // Fungsi global untuk klik type-item (di window scope, bisa diakses dari inline onclick)
+  // Fungsi global untuk klik type-item (self-contained, tidak tergantung fungsi lokal IIFE)
   window.pickType = function(typeName) {
-    currentAddType = typeName;
-    closeTypeMenu();
-    openSheet(null);
+    window.currentAddType = typeName;
+
+    // Tutup type menu langsung via DOM
+    var tOverlay = document.getElementById("typeOverlay");
+    var tMenu = document.getElementById("typeMenu");
+    if (tOverlay) tOverlay.classList.remove("open");
+    if (tMenu) tMenu.classList.remove("open");
+
+    // Buka sheet langsung via DOM
+    var sheet = document.getElementById("sheet");
+    var sOverlay = document.getElementById("overlay");
+    if (sheet) sheet.classList.add("open");
+    if (sOverlay) sOverlay.classList.add("open");
+
+    // Reset form fields untuk config baru
+    var f = {
+      id: document.getElementById("fId"),
+      type: document.getElementById("fType"),
+      remark: document.getElementById("fRemark"),
+      host: document.getElementById("fHost"),
+      port: document.getElementById("fPort"),
+      user: document.getElementById("fUser"),
+      pass: document.getElementById("fPass"),
+      payload: document.getElementById("fPayload"),
+      respStatus: document.getElementById("fRespStatus"),
+      respPos: document.getElementById("fRespPos"),
+      proxyType: document.getElementById("fProxyType"),
+      tlsType: document.getElementById("fTlsType"),
+      uuid: document.getElementById("fUuid"),
+      alterId: document.getElementById("fAlterId"),
+      security: document.getElementById("fSecurity"),
+      network: document.getElementById("fNetwork"),
+      path: document.getElementById("fPath"),
+      hostHeader: document.getElementById("fHostHeader"),
+      tls: document.getElementById("fTls"),
+      sni: document.getElementById("fSni")
+    };
+    var sheetTitle = document.getElementById("sheetTitle");
+    if (sheetTitle) sheetTitle.textContent = "Add " + typeName;
+    if (f.id) f.id.value = "";
+    if (f.type) f.type.value = typeName;
+    if (f.remark) f.remark.value = "";
+    if (f.host) f.host.value = "";
+    if (f.port) f.port.value = "";
+    if (f.user) f.user.value = "";
+    if (f.pass) f.pass.value = "";
+    if (f.payload) f.payload.value = "";
+    if (f.respStatus) f.respStatus.value = "200 Connection established";
+    if (f.respPos) f.respPos.value = "pre_request";
+    if (f.proxyType) f.proxyType.value = "none";
+    if (f.tlsType) f.tlsType.value = "none";
+    if (f.uuid) f.uuid.value = "";
+    if (f.alterId) f.alterId.value = "0";
+    if (f.security) f.security.value = "auto";
+    if (f.network) f.network.value = "tcp";
+    if (f.path) f.path.value = "";
+    if (f.hostHeader) f.hostHeader.value = "";
+    if (f.tls) f.tls.value = "none";
+    if (f.sni) f.sni.value = "";
+
+    // Tampilkan/sembunyikan field group sesuai tipe
+    var groupSSH = document.getElementById("groupSSH");
+    var groupVMESS = document.getElementById("groupVMESS");
+    if (groupSSH) groupSSH.style.display = "none";
+    if (groupVMESS) groupVMESS.style.display = "none";
+    if (typeName === "SSH" || typeName === "DNSTT + SSH") {
+      if (groupSSH) groupSSH.style.display = "block";
+    } else if (typeName === "VMess" || typeName === "VLESS" || typeName === "Trojan") {
+      if (groupVMESS) groupVMESS.style.display = "block";
+    }
+
+    window.editingId = null;
   };
 
   function closeTypeMenu() {
@@ -1116,9 +1185,18 @@
   // Handler ditetapkan pada setiap elemen .type-item di bawah
 
   f.type.addEventListener("change", function(){
-    currentAddType = f.type.value;
-    showFieldsForType(currentAddType);
-    sheetTitle.textContent = "Add " + currentAddType;
+    window.currentAddType = f.type.value;
+    // Tampilkan/sembunyikan field group sesuai tipe yang dipilih di sheet
+    var groupSSH = document.getElementById("groupSSH");
+    var groupVMESS = document.getElementById("groupVMESS");
+    if (groupSSH) groupSSH.style.display = "none";
+    if (groupVMESS) groupVMESS.style.display = "none";
+    if (f.type.value === "SSH" || f.type.value === "DNSTT + SSH") {
+      if (groupSSH) groupSSH.style.display = "block";
+    } else if (f.type.value === "VMess" || f.type.value === "VLESS" || f.type.value === "Trojan") {
+      if (groupVMESS) groupVMESS.style.display = "block";
+    }
+    sheetTitle.textContent = "Add " + f.type.value;
   });
 
   btnCloseSheet.addEventListener("click", closeSheet);
