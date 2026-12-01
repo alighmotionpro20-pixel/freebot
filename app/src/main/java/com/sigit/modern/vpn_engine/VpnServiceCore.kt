@@ -131,7 +131,10 @@ class VpnServiceCore : android.net.VpnService() {
         val tunOutput = java.io.FileOutputStream(vpnInterface!!.fileDescriptor)
 
         // Get file descriptor integer value via reflection
-        val tunFd = getFileDescriptorInt(vpnInterface!!)
+        val tunFdObj = vpnInterface!!.fileDescriptor
+        val fdField = java.io.FileDescriptor::class.java.getDeclaredField("fd")
+        fdField.isAccessible = true
+        val tunFd = fdField.getInt(tunFdObj).toLong()
 
         // Create Ma tunnel manager via libdarktunnel JNI
         var maRef: Long = 0
