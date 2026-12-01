@@ -10,4 +10,6 @@ public class Seq {
 
     public static void touch() {
     }
+
+    public static native void trackGoRef(int i, GoObject goObject);
 }
