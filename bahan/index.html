@@ -1097,11 +1097,12 @@
     typeMenu.classList.add("open");
   }
 
-  function pickType(typeName) {
+  // Fungsi global untuk klik type-item (di window scope, bisa diakses dari inline onclick)
+  window.pickType = function(typeName) {
     currentAddType = typeName;
     closeTypeMenu();
     openSheet(null);
-  }
+  };
 
   function closeTypeMenu() {
     typeOverlay.classList.remove("open");
