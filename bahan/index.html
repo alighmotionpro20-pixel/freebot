@@ -55,7 +55,7 @@
   }
   .top-bar-left{display:flex;align-items:center;gap:12px}
   .top-bar-right{display:flex;align-items:center;gap:16px}
-  
+
   .icon-btn{
     background:transparent;border:none;cursor:pointer;
     color:#475569;display:grid;place-items:center;
@@ -63,7 +63,7 @@
   }
   .icon-btn:active{transform:scale(.9);color:var(--black)}
   .icon-btn svg{width:24px;height:24px}
-  
+
   .app-title{
     font-size:19px;font-weight:800;color:var(--text);
     letter-spacing:-.5px;
@@ -88,7 +88,7 @@
     animation:cardIn .3s ease both;
   }
   @keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-  
+
   .card::before {
     content:'';
     position:absolute;
@@ -127,9 +127,9 @@
     align-items:flex-end;justify-content:space-between;
     flex-shrink:0;
   }
-  
+
   .action-buttons{ display:flex;gap:14px;align-items:center; }
-  
+
   .action-btn{
     background:transparent;border:none;color:#94a3b8;
     cursor:pointer;padding:4px;
@@ -185,20 +185,20 @@
   }
   .fab:active{transform:scale(.92);box-shadow:0 4px 12px rgba(15,23,42,.3)}
   .fab svg{width:28px;height:28px;margin-left:2px;transition:all .3s}
-  
+
   .fab.connected {
     background:var(--green);
     box-shadow:0 8px 24px rgba(16,185,129,.4);
   }
   .fab.connected svg { margin-left:0; }
-  
+
   .fab.connecting {
     background:var(--orange);
     box-shadow:0 8px 24px rgba(245,158,11,.4);
     pointer-events:none;
   }
   .fab.connecting svg { display:none; }
-  
+
   .spinner {
     display:none; width:28px;height:28px;
     border:3px solid rgba(255,255,255,.3);
@@ -240,7 +240,7 @@
     padding:calc(env(safe-area-inset-top, 0px) + 30px) 24px 20px;
     display:flex; align-items:center; gap:14px;
   }
-  
+
   .drawer-logo {
     width:46px;height:46px;
     background:var(--blue);
@@ -249,7 +249,7 @@
     box-shadow:0 4px 12px rgba(37,99,235,.3);
   }
   .drawer-logo svg {width:24px;height:24px;fill:#fff;}
-  
+
   .drawer-title-group {display:flex;flex-direction:column;}
   .drawer-title {
     font-size:16px;font-weight:800;color:var(--text);
@@ -264,7 +264,7 @@
     display:flex;flex-direction:column;
     padding:0 12px; gap:4px;
   }
-  
+
   .drawer-item {
     display:flex;align-items:center;gap:14px;
     padding:13px 16px;
@@ -276,7 +276,7 @@
   }
   .drawer-item:active {background:var(--bg-soft);}
   .drawer-item svg {width:20px;height:20px;color:#64748b; stroke-width:2.2;}
-  
+
   .drawer-divider {
     height:1px;background:var(--line);
     margin:12px 24px;
@@ -309,7 +309,7 @@
     border:1px solid var(--line);
   }
   .type-menu.open { transform: scale(1); opacity:1;visibility:visible; }
-  
+
   .type-item {
     padding: 14px 18px;
     display:flex;align-items:center;gap:8px;
@@ -367,7 +367,7 @@
   }
   .sheet-btn:active{background:var(--bg-soft);transform:scale(.9)}
   .sheet-btn svg{width:24px;height:24px}
-  
+
   .btn-help{
     background:#94a3b8; color:#fff; width:28px; height:28px; border-radius:6px;
     display:grid;place-items:center; font-size:14px; font-weight:bold; margin-right:12px;
@@ -413,6 +413,22 @@
   .row2 .field.small{flex:0 0 100px}
   .divider { height: 1px; background: var(--line); margin: 8px 20px; }
 
+  .field-group{
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .field-group-title{
+    font-size: 12px; font-weight: 700; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+
+  .field-hint{
+    font-size: 12px; color: var(--text-dim);
+    margin-top: 6px;
+  }
+
   .log-panel{
     position:fixed;top:0;left:0;bottom:0; width:100%;
     background:var(--log-bg); color:var(--log-text);
@@ -431,13 +447,15 @@
     display:flex;align-items:center;justify-content:space-between;
     flex-shrink:0; background:var(--log-bg);
   }
-  .log-head .title{display:flex;align-items:center;gap:10px}
-  
+  .log-head .title{
+    display:flex;align-items:center;gap:10px
+  }
+
   .log-head h2{
     font-size:14px;font-weight:700;letter-spacing:.5px;
     color:#e4e4e7;font-family:ui-monospace,"SF Mono",Menlo,monospace;
   }
-  
+
   .log-status {
     display:flex; align-items:center; gap:6px;
     font-size:11px; font-weight:700; text-transform:uppercase;
@@ -466,7 +484,7 @@
   }
   .log-body::-webkit-scrollbar{width:4px}
   .log-body::-webkit-scrollbar-thumb{background:#3f3f46;border-radius:2px}
-  
+
   .log-line{
     display:flex; gap:10px;
     padding:3px 0;
@@ -474,14 +492,14 @@
   }
   .log-line:last-child{border-bottom:none}
   @keyframes logIn{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:translateX(0)}}
-  
+
   .log-line .ts{color:#52525b; font-size:11px; flex-shrink:0; width:60px;}
   .log-line .tag{
     font-weight:800; font-size:10px; flex-shrink:0;
     width:44px; text-align:center; padding-top:1px;
   }
   .log-line .msg{color:#d4d4d8; word-break:break-word; flex:1;}
-  
+
   .log-line.info .tag{color:#60a5fa;}
   .log-line.ok .tag{color:#34d399;}
   .log-line.warn .tag{color:#fbbf24;}
@@ -520,7 +538,7 @@
       </button>
       <div class="app-title">Nexus VPN</div>
     </div>
-    
+
     <div class="top-bar-right">
       <button class="icon-btn" id="btnAddTop" aria-label="Tambah">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -588,9 +606,9 @@
       Ping Checker
     </button>
   </div>
-  
+
   <div class="drawer-divider"></div>
-  
+
   <div class="drawer-menu">
     <button class="drawer-item">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
@@ -647,16 +665,17 @@
       </button>
     </div>
   </div>
-  
+
   <div class="sheet-body">
     <input type="hidden" id="fId">
     <input type="hidden" id="fType">
-    
+
+    <!-- COMMON FIELDS -->
     <div class="field">
       <input type="text" id="fRemark" placeholder=" " autocomplete="off">
       <label for="fRemark">Remarks</label>
     </div>
-    
+
     <div class="row2">
       <div class="field">
         <input type="text" id="fHost" placeholder=" " autocomplete="off" autocapitalize="off">
@@ -668,23 +687,75 @@
       </div>
     </div>
 
-    <div class="divider"></div>
-
-    <div class="field">
-      <input type="text" id="fUser" placeholder=" " autocomplete="off" autocapitalize="off">
-      <label for="fUser">Username</label>
+    <!-- SSH FIELDS -->
+    <div class="field-group" id="groupSSH" style="display:none">
+      <div class="field-group-title">SSH Settings</div>
+      <div class="field">
+        <input type="text" id="fUser" placeholder=" " autocomplete="off" autocapitalize="off">
+        <label for="fUser">Username</label>
+      </div>
+      <div class="field">
+        <input type="password" id="fPass" placeholder=" " autocomplete="off">
+        <label for="fPass">Password</label>
+      </div>
+      <div class="field">
+        <textarea id="fPayload" placeholder=" " spellcheck="false"></textarea>
+        <label for="fPayload">Payload (HTTP Request Header)</label>
+      </div>
+      <div class="field-hint">Contoh: GET http://bug.com/ HTTP/1.1[crlf]Host: bug.com[crlf][crlf]</div>
     </div>
-    
-    <div class="field">
-      <input type="password" id="fPass" placeholder=" " autocomplete="off">
-      <label for="fPass">Password</label>
-    </div>
 
-    <div class="divider"></div>
-
-    <div class="field">
-      <textarea id="fPayload" placeholder=" " spellcheck="false"></textarea>
-      <label for="fPayload">Payload (HTTP Request Header)</label>
+    <!-- VMESS FIELDS -->
+    <div class="field-group" id="groupVMESS" style="display:none">
+      <div class="field-group-title">VMess Settings</div>
+      <div class="row2">
+        <div class="field">
+          <input type="text" id="fUuid" placeholder=" " autocomplete="off" autocapitalize="off">
+          <label for="fUuid">UUID</label>
+        </div>
+        <div class="field small">
+          <input type="number" id="fAlterId" placeholder="0" inputmode="numeric">
+          <label for="fAlterId">Alter ID</label>
+        </div>
+      </div>
+      <div class="field">
+        <select id="fSecurity">
+          <option value="auto">auto</option>
+          <option value="aes-128-gcm">aes-128-gcm</option>
+          <option value="chacha20-poly1305">chacha20-poly1305</option>
+          <option value="none">none</option>
+        </select>
+        <label for="fSecurity">Security</label>
+      </div>
+      <div class="field">
+        <select id="fNetwork">
+          <option value="tcp">tcp</option>
+          <option value="ws">ws</option>
+          <option value="grpc">grpc</option>
+          <option value="h2">h2</option>
+        </select>
+        <label for="fNetwork">Network</label>
+      </div>
+      <div class="field">
+        <input type="text" id="fPath" placeholder=" " autocomplete="off" autocapitalize="off">
+        <label for="fPath">Path</label>
+      </div>
+      <div class="field">
+        <input type="text" id="fHostHeader" placeholder=" " autocomplete="off" autocapitalize="off">
+        <label for="fHostHeader">Host Header</label>
+      </div>
+      <div class="field">
+        <select id="fTls">
+          <option value="none">none</option>
+          <option value="tls">tls</option>
+        </select>
+        <label for="fTls">TLS</label>
+      </div>
+      <div class="field">
+        <input type="text" id="fSni" placeholder=" " autocomplete="off" autocapitalize="off">
+        <label for="fSni">SNI (Server Name Indication)</label>
+      </div>
+      <div class="field-hint">SNI biasanya diisi dengan bug/host yang sama atau domain SSL server.</div>
     </div>
 
     <div class="divider"></div>
@@ -771,10 +842,10 @@
 
   var servers = [];
   var selectedId = null;
-  var vpnState = 'disconnected'; 
+  var vpnState = 'disconnected';
   var editingId = null;
-  var rawLogText = ""; 
-  var currentAddType = "SSH"; 
+  var rawLogText = "";
+  var currentAddType = "SSH";
 
   var $ = function(s){ return document.querySelector(s); };
   var listEl       = $("#serverList");
@@ -814,8 +885,20 @@
     respStatus: $("#fRespStatus"),
     respPos:    $("#fRespPos"),
     proxyType:  $("#fProxyType"),
-    tlsType:    $("#fTlsType")
+    tlsType:    $("#fTlsType"),
+    // VMess fields
+    uuid:       $("#fUuid"),
+    alterId:    $("#fAlterId"),
+    security:   $("#fSecurity"),
+    network:    $("#fNetwork"),
+    path:       $("#fPath"),
+    hostHeader: $("#fHostHeader"),
+    tls:        $("#fTls"),
+    sni:        $("#fSni")
   };
+
+  var groupSSH   = $("#groupSSH");
+  var groupVMESS = $("#groupVMESS");
 
   function uid(){
     return "cfg_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,7);
@@ -832,6 +915,18 @@
     toast._t = setTimeout(function(){ toastEl.classList.remove("show"); }, 2200);
   }
 
+  function showFieldsForType(type){
+    // Hide all groups first
+    groupSSH.style.display = "none";
+    groupVMESS.style.display = "none";
+
+    if (type === "SSH" || type === "DNSTT + SSH") {
+      groupSSH.style.display = "block";
+    } else if (type === "VMess" || type === "VLESS" || type === "Trojan") {
+      groupVMESS.style.display = "block";
+    }
+  }
+
   function updateFabUI(newState, customText) {
     vpnState = newState;
     fab.classList.remove("connected", "connecting");
@@ -841,19 +936,19 @@
 
     if (vpnState === 'disconnected') {
       fabStatusText.textContent = "";
-    } 
+    }
     else if (vpnState === 'connecting') {
       fab.classList.add("connecting");
       fabStatusText.textContent = customText || "Connecting...";
       fabStatusText.classList.add("show");
       logStatusInd.innerHTML = '<div class="dot"></div> Connecting';
-    } 
+    }
     else if (vpnState === 'reconnecting') {
       fab.classList.add("connecting");
       fabStatusText.textContent = customText || "Reconnecting...";
       fabStatusText.classList.add("show");
       logStatusInd.innerHTML = '<div class="dot"></div> Reconnecting';
-    } 
+    }
     else if (vpnState === 'connected') {
       fab.classList.add("connected");
       fabStatusText.textContent = customText || "Connected";
@@ -881,9 +976,6 @@
     servers.forEach(function(s, i){
       var displayType = s.type || "SSH";
       var finalLabel = displayType;
-      if (s.proxyType && s.proxyType !== "none" && displayType !== s.proxyType.toUpperCase()) {
-        finalLabel += " + " + s.proxyType.toUpperCase();
-      }
 
       html +=
         '<div class="card' + (s.id === selectedId ? " selected" : "") + '" data-id="' + esc(s.id) + '" style="animation-delay:' + Math.min(i*40,240) + 'ms">' +
@@ -932,7 +1024,7 @@
 
   btnOpenDrawer.addEventListener("click", openDrawer);
   drawerOverlay.addEventListener("click", closeDrawer);
-  
+
   drawerShowLog.addEventListener("click", function() {
     closeDrawer();
     setTimeout(openLog, 300);
@@ -954,13 +1046,22 @@
       f.remark.value     = s.remark || "";
       f.host.value       = s.host || "";
       f.port.value       = s.port || "";
-      f.user.value       = s.user || "";
-      f.pass.value       = s.pass || "";
+      f.user.value       = s.user || s.username || "";
+      f.pass.value       = s.pass || s.password || "";
       f.payload.value    = s.payload || "";
-      f.respStatus.value = s.respStatus || "200 Connection established";
-      f.respPos.value    = s.respPos || "pre_request";
-      f.proxyType.value  = s.proxyType || "none";
-      f.tlsType.value    = s.tlsType || "none";
+      f.respStatus.value = s.respStatus || s.resp_status || "200 Connection established";
+      f.respPos.value    = s.respPos || s.resp_position || "pre_request";
+      f.proxyType.value  = s.proxyType || s.proxy_type || "none";
+      f.tlsType.value    = s.tlsType || s.tls_type || "none";
+      // VMess fields
+      f.uuid.value       = s.uuid || "";
+      f.alterId.value    = s.alterId || "0";
+      f.security.value   = s.security || "auto";
+      f.network.value    = s.network || "tcp";
+      f.path.value       = s.path || "";
+      f.hostHeader.value = s.hostHeader || s.host || "";
+      f.tls.value        = s.tls || "none";
+      f.sni.value        = s.sni || "";
     } else {
       sheetTitle.textContent = "Add " + currentAddType;
       f.id.value = "";
@@ -971,7 +1072,17 @@
       f.respPos.value    = "pre_request";
       f.proxyType.value  = "none";
       f.tlsType.value    = "none";
+      // VMess fields
+      f.uuid.value       = "";
+      f.alterId.value    = "0";
+      f.security.value   = "auto";
+      f.network.value    = "tcp";
+      f.path.value       = "";
+      f.hostHeader.value = "";
+      f.tls.value        = "none";
+      f.sni.value        = "";
     }
+    showFieldsForType(currentAddType);
     overlay.classList.add("open");
     sheet.classList.add("open");
   }
@@ -985,7 +1096,7 @@
     typeOverlay.classList.add("open");
     typeMenu.classList.add("open");
   }
-  
+
   function closeTypeMenu() {
     typeOverlay.classList.remove("open");
     typeMenu.classList.remove("open");
@@ -1000,6 +1111,12 @@
       closeTypeMenu();
       setTimeout(function(){ openSheet(null); }, 150);
     });
+  });
+
+  f.type.addEventListener("change", function(){
+    currentAddType = f.type.value;
+    showFieldsForType(currentAddType);
+    sheetTitle.textContent = "Add " + currentAddType;
   });
 
   btnCloseSheet.addEventListener("click", closeSheet);
@@ -1018,15 +1135,33 @@
     var tlsType    = f.tlsType.value;
     var type       = f.type.value;
 
+    // VMess fields
+    var uuid       = f.uuid.value.trim();
+    var alterId    = f.alterId.value.trim() || "0";
+    var security   = f.security.value;
+    var network    = f.network.value;
+    var path       = f.path.value.trim();
+    var hostHeader = f.hostHeader.value.trim();
+    var tls        = f.tls.value;
+    var sni        = f.sni.value.trim();
+
     if (!remark){ toast("Remarks wajib diisi"); f.remark.focus(); return; }
     if (!host){ toast("Address wajib diisi"); f.host.focus(); return; }
     if (!port){ toast("Port wajib diisi"); f.port.focus(); return; }
+
+    // VMess required fields
+    if (type === "VMess") {
+      if (!uuid){ toast("UUID wajib diisi untuk VMess"); f.uuid.focus(); return; }
+    }
 
     var id = f.id.value || uid();
     var cfg = {
       id: id, type: type, remark: remark, host: host, port: port,
       user: user, pass: pass, payload: payload, respStatus: respStatus,
-      respPos: respPos, proxyType: proxyType, tlsType: tlsType
+      respPos: respPos, proxyType: proxyType, tlsType: tlsType,
+      // VMess fields
+      uuid: uuid, alterId: alterId, security: security, network: network,
+      path: path, hostHeader: hostHeader, tls: tls, sni: sni
     };
 
     var idx = servers.findIndex(function(x){ return x.id === id; });
@@ -1050,13 +1185,13 @@
   listEl.addEventListener("click", function(ev){
     var delBtn = ev.target.closest("[data-del]");
     if (delBtn){ ev.stopPropagation(); deleteServer(delBtn.getAttribute("data-del")); return; }
-    
+
     var editBtn = ev.target.closest("[data-edit]");
-    if (editBtn){ ev.stopPropagation(); openSheet(editBtn.getAttribute("data-edit")); return; }
-    
+    if (editBtn){ ev.stopPropagation(); openSheet(editBtn.getAttribute("data-edit")); return;}
+
     var shareBtn = ev.target.closest("[data-share]");
-    if (shareBtn){ ev.stopPropagation(); toast("Fitur Share segera hadir!"); return; }
-    
+    if (shareBtn){ ev.stopPropagation(); toast("Fitur Share segera hadir!"); return;}
+
     var card = ev.target.closest(".card");
     if (card){ selectServer(card.getAttribute("data-id")); }
   });
@@ -1084,7 +1219,7 @@
       if (!target){ toast("Pilih / tambah config dulu"); return; }
       if (!selectedId) selectedId = target;
       connectTo(target);
-    } 
+    }
     else if (vpnState === 'connected') {
       disconnectVpn();
     }
@@ -1096,12 +1231,12 @@
     var label = target ? target.remark : id;
 
     window.updateLog("[INIT] Memulai inisialisasi koneksi ke " + label + "...", "info");
-    
+
     try {
       if (window.AndroidInterface && typeof window.AndroidInterface.startVpn === "function"){
         window.AndroidInterface.startVpn(id);
       } else {
-        setTimeout(function(){ 
+        setTimeout(function(){
           if (vpnState === 'connecting') {
              updateFabUI('connected', 'Connected');
              window.updateLog("[OK] Tunnel established. Autentikasi berhasil.", "ok");
@@ -1109,7 +1244,7 @@
           }
         }, 2500);
       }
-    } catch(e){ 
+    } catch(e){
       updateFabUI('disconnected');
       window.updateLog("[ERR] Gagal memanggil native interface: " + e.message, "err");
     }
@@ -1118,12 +1253,12 @@
   function disconnectVpn(){
     updateFabUI('connecting', 'Disconnecting...');
     window.updateLog("[WARN] Menghentikan proses VPN...", "warn");
-    
+
     try {
       if (window.AndroidInterface && typeof window.AndroidInterface.stopVpn === "function"){
         window.AndroidInterface.stopVpn();
       } else {
-        setTimeout(function(){ 
+        setTimeout(function(){
           if (vpnState === 'connecting') {
             updateFabUI('disconnected');
             window.updateLog("[INFO] Koneksi terputus.", "info");
@@ -1141,7 +1276,7 @@
 
   btnOpenLog.addEventListener("click", openLog);
   btnCloseLog.addEventListener("click", closeLog);
-  
+
   btnClearLog.addEventListener("click", function(){
     logBody.innerHTML = "";
     logBody.appendChild(logEmpty);
@@ -1159,7 +1294,7 @@
       textArea.value = rawLogText;
       document.body.appendChild(textArea);
       textArea.select();
-      try { document.execCommand('copy'); toast("Semua log berhasil disalin!"); } 
+      try { document.execCommand('copy'); toast("Semua log berhasil disalin!"); }
       catch (err) { toast("Gagal menyalin log"); }
       document.body.removeChild(textArea);
     });
@@ -1188,11 +1323,11 @@
 
     var line = document.createElement("div");
     line.className = "log-line " + type;
-    line.innerHTML = 
-      '<span class="ts">' + ts + '</span>' + 
-      '<span class="tag">[' + tagLabel + ']</span>' + 
+    line.innerHTML =
+      '<span class="ts">' + ts + '</span>' +
+      '<span class="tag">[' + tagLabel + ']</span>' +
       '<span class="msg">' + esc(text) + '</span>';
-    
+
     logBody.appendChild(line);
     rawLogText += "[" + ts + "] [" + tagLabel + "] " + text + "\n";
 
@@ -1221,18 +1356,22 @@
             respStatus: s.respStatus || s.resp_status || "200 Connection established",
             respPos: s.respPos || s.resp_position || "pre_request",
             proxyType: s.proxyType || s.proxy_type || "none",
-            tlsType: s.tlsType || s.tls_type || "none"
+            tlsType: s.tlsType || s.tls_type || "none",
+            // VMess fields
+            uuid: s.uuid || "",
+            alterId: s.alterId || "0",
+            security: s.security || "auto",
+            network: s.network || "tcp",
+            path: s.path || "",
+            hostHeader: s.hostHeader || s.host || "",
+            tls: s.tls || "none",
+            sni: s.sni || ""
           };
         });
         render();
       }
     } catch(e){ console.error("loadConfigs error:", e); }
   };
-
-  // HAPUS PEMANGGILAN OTOMATIS DI SINI, KARENA KOTLIN YANG BAKAL NGIRIM DATA PAS ONPAGEFINISHED
-  // if (window.AndroidInterface && typeof window.AndroidInterface.getConfigs === "function") {
-  //     window.AndroidInterface.getConfigs();
-  // }
 
   render();
   window.updateLog("Nexus System initialized. Ready for connection.", "info");
