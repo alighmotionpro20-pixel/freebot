@@ -86,7 +86,13 @@ jobs:
           if [ -d "bahan" ]; then
             cp -r bahan/* app/src/main/assets/
           fi
-          
+        
+      - name: Download libbox.aar (sing-box core)
+        run: |
+          mkdir -p app/libs
+          curl -sL -o app/libs/libbox.aar "https://github.com/Leadaxe/sing-box-lx/releases/download/v1.14.4-lx.40/libbox-1.14.4-lx.40.aar"
+          ls -la app/libs/libbox.aar
+
       - name: Build APK with Local Gradle
         run: |
           export GRADLE_OPTS="-Dorg.gradle.internal.http.connectionTimeout=500000 -Dorg.gradle.internal.http.socketTimeout=500000 -Dhttp.keepAlive=false -Dsun.net.client.defaultConnectTimeout=500000 -Dsun.net.client.defaultReadTimeout=500000"
