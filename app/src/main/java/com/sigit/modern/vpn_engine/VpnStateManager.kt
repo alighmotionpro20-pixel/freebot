@@ -26,7 +26,7 @@ class VpnStateManager(private val context: Context) {
     fun saveRawConfig(id: String, name: String, type: String, rawConfig: String) {
         val configs = loadRawConfigs().toMutableList()
         val index = configs.indexOfFirst { it.id == id }
-        val newConfig = RawVpnConfig(id, name, type, "", "", rawConfig)
+        val newConfig = RawVpnConfig(id, name, type, "", 0, rawConfig)
         if (index >= 0) {
             configs[index] = newConfig
         } else {

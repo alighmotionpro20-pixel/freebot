@@ -129,7 +129,7 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun getConfigs(): String {
             try {
-                val configs = VpnStateManager(context).loadConfigs()
+                val configs = VpnStateManager(context).loadRawConfigs()
                 val array = JSONArray()
                 configs.forEach { config ->
                     array.put(configToJson(config))
@@ -167,38 +167,9 @@ class MainActivity : ComponentActivity() {
             return ""
         }
 
-        private fun buildSingBoxOutbound(config: com.sigit.modern.vpn_engine.VpnConfig): JSONObject {
-            return JSONObject().apply {
-                put("type", "vmess")
-                put("tag", "proxy")
-                put("server", config.host)
-                put("server_port", config.port)
-                put("uuid", config.uuid)
-                put("alterId", config.alterId)
-                put("cipher", config.security)
-                put("tls", JSONObject().apply {
-                    put("enabled", config.tls)
-                    put("server_name", config.sni)
-                    put("utls", JSONObject().apply {
-                        put("enabled", config.tls)
-                        put("fingerprint", "chrome")
-                    })
-                })
-                put("transport", JSONObject().apply {
-                    put("type", config.network)
-                    when (config.network) {
-                        "ws" -> {
-                            put("path", config.path ?: "/")
-                            put("headers", JSONObject().apply {
-                                put("Host", config.hostHeader ?: config.host)
-                            })
-                        }
-                        "grpc" -> {
-                            put("service_name", config.path ?: "sing-box")
-                        }
-                    }
-                })
-            }
+        private fun buildSingBoxOutbound(config: com.sigit.modern.vpn_engine.RawVpnConfig): JSONObject {
+            // rawConfig sudah berisi sing-box JSON lengkap dari VMessParser
+            return JSONObject(config.rawConfig)
         }
 
         @JavascriptInterface
