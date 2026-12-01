@@ -2,13 +2,11 @@ package com.sigit.modern
 
 import android.app.Activity
 import android.content.Intent
-import android.content.IntentSender
 import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.result.contract.ActivityResultContracts
 import com.sigit.modern.vpn_engine.VpnServiceCore
 import com.sigit.modern.vpn_engine.VpnStateManager
 
@@ -17,18 +15,6 @@ class VpnPermissionActivity : ComponentActivity() {
     private lateinit var btnRequest: Button
     private lateinit var tvStatus: TextView
     private var pendingConfigJson: String? = null
-
-    private val requestVpnPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                proceedToVpn()
-            } else {
-                Toast.makeText(this, "Izin VPN ditolak, aplikasi tidak dapat berjalan", Toast.LENGTH_LONG).show()
-                tvStatus.text = "Izin VPN ditolak"
-                btnRequest.text = "Coba Lagi"
-                btnRequest.setOnClickListener { requestVpnPermission() }
-            }
-        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,18 +50,7 @@ class VpnPermissionActivity : ComponentActivity() {
     private fun requestVpnPermission() {
         val intent = android.net.VpnService.prepare(this)
         if (intent != null) {
-            try {
-                requestVpnPermissionLauncher.launch(IntentSender(intent))
-            } catch (e: Exception) {
-                e.printStackTrace()
-                // Fallback: coba langsung startActivityForResult
-                try {
-                    startActivityForResult(intent, 1001)
-                } catch (e2: Exception) {
-                    e2.printStackTrace()
-                    onActivityResult(1001, Activity.RESULT_OK, null)
-                }
-            }
+            startActivityForResult(intent, 1001)
         } else {
             onActivityResult(1001, Activity.RESULT_OK, null)
         }
