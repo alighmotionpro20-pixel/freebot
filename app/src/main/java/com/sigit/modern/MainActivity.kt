@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import com.sigit.modern.vpn_engine.VpnServiceCore
 import com.sigit.modern.vpn_engine.VpnStateManager
+import com.sigit.modern.vpn_engine.VmessParser
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -109,27 +110,8 @@ class MainActivity : ComponentActivity() {
                 val payload = configObj.optString("payload", null)
                 val vmessUrl = configObj.optString("vmessUrl", null)
 
-                val config = com.sigit.modern.vpn_engine.VpnConfig(
-                    id = id,
-                    name = name,
-                    type = type,
-                    host = host,
-                    port = port,
-                    username = username,
-                    password = password,
-                    payload = payload,
-                    vmessUrl = vmessUrl,
-                    uuid = configObj.optString("uuid", null),
-                    alterId = configObj.optInt("alterId", 0),
-                    security = configObj.optString("security", "auto"),
-                    network = configObj.optString("network", "tcp"),
-                    path = configObj.optString("path", null),
-                    hostHeader = configObj.optString("hostHeader", null),
-                    tls = configObj.optBoolean("tls", false),
-                    sni = configObj.optString("sni", null)
-                )
-
-                VpnStateManager(context).saveConfig(config)
+                // Save raw config as-is for sing-box to interpret later
+                VpnStateManager(context).saveRawConfig(id, name, type, jsonStr)
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -158,34 +140,25 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        private fun configToJson(config: com.sigit.modern.vpn_engine.VpnConfig): JSONObject {
+        private fun configToJson(config: com.sigit.modern.vpn_engine.RawVpnConfig): JSONObject {
             return JSONObject().apply {
                 put("id", config.id)
                 put("name", config.name)
                 put("type", config.type)
+                put("rawConfig", config.rawConfig)
                 put("host", config.host)
                 put("port", config.port)
-                put("username", config.username)
-                put("password", config.password)
-                put("payload", config.payload)
-                put("vmessUrl", config.vmessUrl)
-                put("uuid", config.uuid)
-                put("alterId", config.alterId)
-                put("security", config.security)
-                put("network", config.network)
-                put("path", config.path)
-                put("hostHeader", config.hostHeader)
-                put("tls", config.tls)
-                put("sni", config.sni)
             }
         }
 
         @JavascriptInterface
         fun parseVmess(vmessUrl: String): String {
             try {
-                val config = com.sigit.modern.vpn_engine.VmessParser.parse(vmessUrl)
+                val config = VmessParser.parse(vmessUrl)
                 if (config != null) {
-                    VpnStateManager(context).saveConfig(config)
+                    // Convert VmessParser config to raw sing-box config
+                    val sbConfig = buildSingBoxOutbound(config)
+                    VpnStateManager(context).saveRawConfig(config.id, config.name, "vmess", sbConfig.toString())
                     return config.id
                 }
             } catch (e: Exception) {
@@ -194,11 +167,45 @@ class MainActivity : ComponentActivity() {
             return ""
         }
 
+        private fun buildSingBoxOutbound(config: com.sigit.modern.vpn_engine.VpnConfig): JSONObject {
+            return JSONObject().apply {
+                put("type", "vmess")
+                put("tag", "proxy")
+                put("server", config.host)
+                put("server_port", config.port)
+                put("uuid", config.uuid)
+                put("alterId", config.alterId)
+                put("cipher", config.security)
+                put("tls", JSONObject().apply {
+                    put("enabled", config.tls)
+                    put("server_name", config.sni)
+                    put("utls", JSONObject().apply {
+                        put("enabled", config.tls)
+                        put("fingerprint", "chrome")
+                    })
+                })
+                put("transport", JSONObject().apply {
+                    put("type", config.network)
+                    when (config.network) {
+                        "ws" -> {
+                            put("path", config.path ?: "/")
+                            put("headers", JSONObject().apply {
+                                put("Host", config.hostHeader ?: config.host)
+                            })
+                        }
+                        "grpc" -> {
+                            put("service_name", config.path ?: "sing-box")
+                        }
+                    }
+                })
+            }
+        }
+
         @JavascriptInterface
         fun startVpn(configId: String) {
             try {
-                val config = VpnStateManager(context).getConfigById(configId) ?: return
-                val configJson = configToJsonForStart(config)
+                val config = VpnStateManager(context).getRawConfigById(configId) ?: return
+                val configJson = config.rawConfig
 
                 // Always request VPN permission first on new connection
                 val permissionIntent = com.sigit.modern.VpnPermissionActivity.createIntent(context, configJson)
@@ -206,28 +213,6 @@ class MainActivity : ComponentActivity() {
             } catch (e: Exception) {
                 Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_LONG).show()
             }
-        }
-
-        private fun configToJsonForStart(config: com.sigit.modern.vpn_engine.VpnConfig): String {
-            return JSONObject().apply {
-                put("id", config.id)
-                put("name", config.name)
-                put("type", config.type)
-                put("host", config.host)
-                put("port", config.port)
-                put("username", config.username)
-                put("password", config.password)
-                put("payload", config.payload)
-                put("vmessUrl", config.vmessUrl)
-                put("uuid", config.uuid)
-                put("alterId", config.alterId)
-                put("security", config.security)
-                put("network", config.network)
-                put("path", config.path)
-                put("hostHeader", config.hostHeader)
-                put("tls", config.tls)
-                put("sni", config.sni)
-            }.toString()
         }
 
         @JavascriptInterface

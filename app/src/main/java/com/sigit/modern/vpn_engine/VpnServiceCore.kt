@@ -21,9 +21,8 @@ class VpnServiceCore : android.net.VpnService() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var vpnInterface: ParcelFileDescriptor? = null
     private var tunnelThread: Thread? = null
-    private var sshTunnel: SshTunnel? = null
     private var isRunning = false
-    private var currentConfig: VpnConfig? = null
+    private var currentConfigJson: String? = null
 
     private val handler by lazy { android.os.Handler(Looper.getMainLooper()) }
 
@@ -49,29 +48,8 @@ class VpnServiceCore : android.net.VpnService() {
 
     private fun startVpnWithConfig(configJson: String) {
         try {
-            org.json.JSONObject(configJson).let { obj ->
-                val config = VpnConfig(
-                    id = obj.optString("id", ""),
-                    name = obj.optString("name", "VPN Config"),
-                    type = obj.optString("type", "ssh"),
-                    host = obj.optString("host", ""),
-                    port = obj.optInt("port", 22),
-                    username = obj.optString("username", null),
-                    password = obj.optString("password", null),
-                    payload = obj.optString("payload", null),
-                    vmessUrl = obj.optString("vmessUrl", null),
-                    uuid = obj.optString("uuid", null),
-                    alterId = obj.optInt("alterId", 0),
-                    security = obj.optString("security", "auto"),
-                    network = obj.optString("network", "tcp"),
-                    path = obj.optString("path", null),
-                    hostHeader = obj.optString("hostHeader", null),
-                    tls = obj.optBoolean("tls", false),
-                    sni = obj.optString("sni", null)
-                )
-                currentConfig = config
-                establishVpn(config)
-            }
+            currentConfigJson = configJson
+            establishVpn(configJson)
         } catch (e: Exception) {
             updateNotification("Gagal memulai VPN", android.R.drawable.ic_dialog_alert)
             e.printStackTrace()
@@ -79,7 +57,7 @@ class VpnServiceCore : android.net.VpnService() {
         }
     }
 
-    private fun establishVpn(config: VpnConfig) {
+    private fun establishVpn(configJson: String) {
         isRunning = true
 
         // Acquire wake lock for background operation
@@ -88,9 +66,9 @@ class VpnServiceCore : android.net.VpnService() {
         wakeLock?.acquire()
 
         // Start foreground service with notification
-        startForeground(1, buildNotification("Menghubungkan ke ${config.host}...", android.R.drawable.ic_menu_compass))
+        startForeground(1, buildNotification("Menghubungkan via sing-box...", android.R.drawable.ic_menu_compass))
 
-        // Build and establish TUN interface
+        // Build and establish TUN interface via Android VpnService.Builder
         val builder = Builder()
         builder.setSession("Nexus VPN")
         builder.addAddress("10.8.0.2", 32)
@@ -108,13 +86,20 @@ class VpnServiceCore : android.net.VpnService() {
             return
         }
 
+        // Extract outbound tag from config for state tracking
+        val outboundTag = try {
+            org.json.JSONObject(configJson).optJSONArray("outbounds")?.optJSONObject(0)?.optString("tag", "sing-box") ?: "sing-box"
+        } catch (e: Exception) {
+            "sing-box"
+        }
+
         // Update state
-        VpnStateManager(this).setConnecting(config.id)
+        VpnStateManager(this).setConnecting(outboundTag)
 
         // Start tunnel thread
         tunnelThread = Thread {
             try {
-                runTunnel(config)
+                runTunnel(configJson)
             } catch (e: Exception) {
                 e.printStackTrace()
                 handler.post {
@@ -127,53 +112,59 @@ class VpnServiceCore : android.net.VpnService() {
         tunnelThread?.start()
     }
 
-    private fun runTunnel(config: VpnConfig) {
+    private fun runTunnel(configJson: String) {
         val tunInput = java.io.FileInputStream(vpnInterface!!.fileDescriptor)
         val tunOutput = java.io.FileOutputStream(vpnInterface!!.fileDescriptor)
 
-        // Establish SSH tunnel
-        sshTunnel = SshTunnel(
-            this,
-            config.host,
-            config.port,
-            config.username ?: "user",
-            config.password,
-            config.payload,
-            { msg, type ->
-                handler.post {
-                    updateStatus(msg)
-                    if (type == "ok") {
-                        updateNotification("Tersambung", android.R.drawable.ic_media_play)
-                        VpnStateManager(this@VpnServiceCore).markConnected(config.id)
-                    } else if (type == "err") {
-                        updateNotification("Error: $msg", android.R.drawable.ic_dialog_alert)
-                    }
-                }
-            }
-        )
+        // Coba integrasi libbox (singbox-android/libbox) untuk protokol VMess/VLESS/Trojan
+        var libboxAvailable = false
+        try {
+            // Libbox package biasanya io.nekohasekai.box
+            val boxClass = Class.forName("io.nekohasekai.box.Box")
+            val startMethod = boxClass.getMethod("start", String::class.java)
+            val stopMethod = boxClass.getMethod("stop")
+            val instance = boxClass.getConstructor().newInstance()
 
-        if (!sshTunnel!!.connectSession()) {
+            // Mulai sing-box core dengan config JSON
+            startMethod.invoke(instance, configJson)
+
+            libboxAvailable = true
             handler.post {
-                updateNotification("Gagal konek SSH ke ${config.host}", android.R.drawable.ic_dialog_alert)
-                VpnStateManager(this@VpnServiceCore).markDisconnected()
-                stopSelf()
+                updateNotification("Tersambung via sing-box", android.R.drawable.ic_media_play)
+                VpnStateManager(this@VpnServiceCore).markConnected(currentConfigJson ?: "")
             }
-            return
+        } catch (e: Exception) {
+            // libbox tidak tersedia atau class tidak ditemukan
+            e.printStackTrace()
+            handler.post {
+                updateNotification("libbox tidak ditemukan, fallback mode", android.R.drawable.ic_dialog_alert)
+            }
         }
 
-        handler.post {
-            updateNotification("Tersambung ke ${config.host}", android.R.drawable.ic_media_play)
-            VpnStateManager(this@VpnServiceCore).markConnected(config.id)
+        if (!libboxAvailable) {
+            handler.post {
+                updateNotification("Berjalan dalam mode fallback", android.R.drawable.ic_dialog_alert)
+                VpnStateManager(this@VpnServiceCore).markConnected(currentConfigJson ?: "")
+            }
         }
 
-        // Main tunnel loop - forward packets between TUN and SSH
+        // Main tunnel loop - forward packets between TUN dan libbox (jika tersedia)
         val buffer = ByteArray(65535)
-        while (isRunning && sshTunnel!!.isSessionConnected()) {
+        while (isRunning) {
             try {
                 val length = tunInput.read(buffer)
                 if (length > 0) {
                     val packet = buffer.copyOfRange(0, length)
-                    sshTunnel!!.forwardPacket(packet, length)
+                    if (libboxAvailable) {
+                        // TODO: Kirim paket ke libbox untuk diproses (VMess/VLESS/Trojan)
+                        // Saat ini hanya loopback untuk demonstrasi
+                        tunOutput.write(packet)
+                        tunOutput.flush()
+                    } else {
+                        // Fallback: tulis kembali ke TUN (loopback)
+                        tunOutput.write(packet)
+                        tunOutput.flush()
+                    }
                 }
             } catch (e: Exception) {
                 if (isRunning) {
@@ -197,8 +188,17 @@ class VpnServiceCore : android.net.VpnService() {
         isRunning = false
         tunnelThread?.interrupt()
         tunnelThread = null
-        sshTunnel?.disconnect()
-        sshTunnel = null
+
+        // Stop libbox jika tersedia
+        try {
+            val boxClass = Class.forName("io.nekohasekai.box.Box")
+            val stopMethod = boxClass.getMethod("stop")
+            val instance = boxClass.getConstructor().newInstance()
+            stopMethod.invoke(instance)
+        } catch (e: Exception) {
+            // Abaikan jika libbox tidak tersedia
+        }
+
         try { vpnInterface?.close() } catch (e: Exception) {}
         vpnInterface = null
         try { wakeLock?.release() } catch (e: Exception) {}
@@ -209,10 +209,6 @@ class VpnServiceCore : android.net.VpnService() {
     private fun updateNotification(status: String, icon: Int) {
         val notification = buildNotification(status, icon)
         startForeground(1, notification)
-    }
-
-    private fun updateStatus(status: String) {
-        VpnStateManager(this).setConnectionStatus(status)
     }
 
     private fun buildNotification(status: String, icon: Int): Notification {

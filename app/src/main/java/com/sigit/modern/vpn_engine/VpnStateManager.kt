@@ -5,26 +5,13 @@ import android.content.SharedPreferences
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class VpnConfig(
+data class RawVpnConfig(
     val id: String,
     val name: String,
-    val type: String, // "ssh" or "vmess"
+    val type: String, // "ssh", "vmess", "vless", "trojan", etc.
     val host: String,
     val port: Int,
-    val username: String?,
-    val password: String?,
-    val payload: String?,
-    val vmessUrl: String?,
-    val uuid: String?,
-    val alterId: Int,
-    val security: String,
-    val network: String,
-    val path: String?,
-    val hostHeader: String?,
-    val tls: Boolean,
-    val sni: String?,
-    val isConnected: Boolean = false,
-    val lastConnected: Long = 0
+    val rawConfig: String // sing-box JSON config string
 )
 
 class VpnStateManager(private val context: Context) {
@@ -36,47 +23,40 @@ class VpnStateManager(private val context: Context) {
 
     enum class State { DISCONNECTED, CONNECTING, CONNECTED, DISCONNECTING, ERROR }
 
-    fun saveConfigs(configs: List<VpnConfig>) {
-        val array = JSONArray()
-        configs.forEach { config ->
-            array.put(configToJson(config))
+    fun saveRawConfig(id: String, name: String, type: String, rawConfig: String) {
+        val configs = loadRawConfigs().toMutableList()
+        val index = configs.indexOfFirst { it.id == id }
+        val newConfig = RawVpnConfig(id, name, type, "", "", rawConfig)
+        if (index >= 0) {
+            configs[index] = newConfig
+        } else {
+            configs.add(newConfig)
         }
-        prefs.edit().putString(KEY_CONFIGS, array.toString()).apply()
+        saveRawConfigs(configs)
     }
 
-    fun loadConfigs(): List<VpnConfig> {
+    fun loadRawConfigs(): List<RawVpnConfig> {
         val json = prefs.getString(KEY_CONFIGS, "[]") ?: "[]"
         val array = JSONArray(json)
-        val list = mutableListOf<VpnConfig>()
+        val list = mutableListOf<RawVpnConfig>()
         for (i in 0 until array.length()) {
             val obj = array.getJSONObject(i)
-            list.add(jsonToConfig(obj))
+            list.add(jsonToRawConfig(obj))
         }
         return list
     }
 
-    fun saveConfig(config: VpnConfig) {
-        val configs = loadConfigs().toMutableList()
-        val index = configs.indexOfFirst { it.id == config.id }
-        if (index >= 0) {
-            configs[index] = config
-        } else {
-            configs.add(config)
-        }
-        saveConfigs(configs)
-    }
-
     fun deleteConfig(id: String) {
-        val configs = loadConfigs().toMutableList()
+        val configs = loadRawConfigs().toMutableList()
         configs.removeAll { it.id == id }
-        saveConfigs(configs)
+        saveRawConfigs(configs)
         if (getActiveConfigId() == id) {
             setActiveConfigId(null)
         }
     }
 
-    fun getConfigById(id: String): VpnConfig? {
-        return loadConfigs().find { it.id == id }
+    fun getRawConfigById(id: String): RawVpnConfig? {
+        return loadRawConfigs().find { it.id == id }
     }
 
     fun setActiveConfigId(id: String?) {
@@ -87,9 +67,9 @@ class VpnStateManager(private val context: Context) {
         return prefs.getString(KEY_ACTIVE_CONFIG_ID, null)
     }
 
-    fun getActiveConfig(): VpnConfig? {
+    fun getActiveRawConfig(): RawVpnConfig? {
         val id = getActiveConfigId()
-        return if (id != null) getConfigById(id) else null
+        return if (id != null) getRawConfigById(id) else null
     }
 
     fun setConnectionState(state: State) {
@@ -109,8 +89,7 @@ class VpnStateManager(private val context: Context) {
     }
 
     fun markConnected(configId: String) {
-        val config = getConfigById(configId) ?: return
-        saveConfig(config.copy(isConnected = true, lastConnected = System.currentTimeMillis()))
+        val config = getRawConfigById(configId) ?: return
         setConnectionState(State.CONNECTED)
         setConnectionStatus("Tersambung ke ${config.host}:${config.port}")
     }
@@ -118,8 +97,7 @@ class VpnStateManager(private val context: Context) {
     fun markDisconnected() {
         val activeId = getActiveConfigId()
         if (activeId != null) {
-            val config = getConfigById(activeId) ?: return
-            saveConfig(config.copy(isConnected = false))
+            val config = getRawConfigById(activeId) ?: return
         }
         setConnectionState(State.DISCONNECTED)
         setConnectionStatus("Terputus")
@@ -131,51 +109,33 @@ class VpnStateManager(private val context: Context) {
         setConnectionStatus("Sedang menghubungkan...")
     }
 
-    private fun configToJson(config: VpnConfig): JSONObject {
+    private fun saveRawConfigs(configs: List<RawVpnConfig>) {
+        val array = JSONArray()
+        configs.forEach { config ->
+            array.put(rawConfigToJson(config))
+        }
+        prefs.edit().putString(KEY_CONFIGS, array.toString()).apply()
+    }
+
+    private fun rawConfigToJson(config: RawVpnConfig): JSONObject {
         return JSONObject().apply {
             put("id", config.id)
             put("name", config.name)
             put("type", config.type)
             put("host", config.host)
             put("port", config.port)
-            put("username", config.username)
-            put("password", config.password)
-            put("payload", config.payload)
-            put("vmessUrl", config.vmessUrl)
-            put("uuid", config.uuid)
-            put("alterId", config.alterId)
-            put("security", config.security)
-            put("network", config.network)
-            put("path", config.path)
-            put("hostHeader", config.hostHeader)
-            put("tls", config.tls)
-            put("sni", config.sni)
-            put("isConnected", config.isConnected)
-            put("lastConnected", config.lastConnected)
+            put("rawConfig", config.rawConfig)
         }
     }
 
-    private fun jsonToConfig(obj: JSONObject): VpnConfig {
-        return VpnConfig(
+    private fun jsonToRawConfig(obj: JSONObject): RawVpnConfig {
+        return RawVpnConfig(
             id = obj.optString("id", java.util.UUID.randomUUID().toString()),
             name = obj.optString("name", "Config"),
             type = obj.optString("type", "ssh"),
             host = obj.optString("host", ""),
             port = obj.optInt("port", 22),
-            username = obj.optString("username", null),
-            password = obj.optString("password", null),
-            payload = obj.optString("payload", null),
-            vmessUrl = obj.optString("vmessUrl", null),
-            uuid = obj.optString("uuid", null),
-            alterId = obj.optInt("alterId", 0),
-            security = obj.optString("security", "auto"),
-            network = obj.optString("network", "tcp"),
-            path = obj.optString("path", null),
-            hostHeader = obj.optString("hostHeader", null),
-            tls = obj.optBoolean("tls", false),
-            sni = obj.optString("sni", null),
-            isConnected = obj.optBoolean("isConnected", false),
-            lastConnected = obj.optLong("lastConnected", 0)
+            rawConfig = obj.optString("rawConfig", "")
         )
     }
 
@@ -185,31 +145,54 @@ class VpnStateManager(private val context: Context) {
 }
 
 object VmessParser {
-    fun parse(vmessUrl: String): VpnConfig? {
+    fun parse(vmessUrl: String): RawVpnConfig? {
         return try {
             val base64Url = vmessUrl.removePrefix("vmess://")
             val decoded = java.util.Base64.getDecoder().decode(base64Url)
             val json = String(decoded)
             val obj = JSONObject(json)
 
-            VpnConfig(
+            // Build sing-box outbound config for VMess
+            val sbConfig = JSONObject().apply {
+                put("type", "vmess")
+                put("tag", "proxy")
+                put("server", obj.optString("add", ""))
+                put("server_port", obj.optInt("port", 443))
+                put("uuid", obj.optString("id", null))
+                put("alterId", obj.optInt("aid", 0))
+                put("cipher", obj.optString("scy", "auto"))
+                put("tls", JSONObject().apply {
+                    put("enabled", obj.optString("tls", "").equals("tls", ignoreCase = true))
+                    put("server_name", obj.optString("sni", null))
+                    put("utls", JSONObject().apply {
+                        put("enabled", obj.optString("tls", "").equals("tls", ignoreCase = true))
+                        put("fingerprint", "chrome")
+                    })
+                })
+                put("transport", JSONObject().apply {
+                    val net = obj.optString("net", "tcp")
+                    put("type", net)
+                    when (net) {
+                        "ws" -> {
+                            put("path", obj.optString("path", "/"))
+                            put("headers", JSONObject().apply {
+                                put("Host", obj.optString("host", obj.optString("add", "")))
+                            })
+                        }
+                        "grpc" -> {
+                            put("service_name", obj.optString("path", "sing-box"))
+                        }
+                    }
+                })
+            }
+
+            RawVpnConfig(
                 id = VpnStateManager.generateId(),
                 name = obj.optString("ps", "VMess Config"),
                 type = "vmess",
                 host = obj.optString("add", ""),
                 port = obj.optInt("port", 443),
-                username = null,
-                password = null,
-                payload = null,
-                vmessUrl = vmessUrl,
-                uuid = obj.optString("id", null),
-                alterId = obj.optInt("aid", 0),
-                security = obj.optString("scy", "auto"),
-                network = obj.optString("net", "tcp"),
-                path = obj.optString("path", null),
-                hostHeader = obj.optString("host", null),
-                tls = obj.optString("tls", "").equals("tls", ignoreCase = true),
-                sni = obj.optString("sni", null)
+                rawConfig = sbConfig.toString()
             )
         } catch (e: Exception) {
             null
