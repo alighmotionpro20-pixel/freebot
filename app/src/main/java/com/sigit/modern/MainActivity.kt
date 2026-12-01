@@ -3,6 +3,7 @@ package com.sigit.modern
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
@@ -31,12 +32,30 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Handle vmess:// URL from intent
+        val intent = intent
+        val action = intent.action
+        val data = intent.data
+        if (Intent.ACTION_VIEW == action && data != null && data.scheme == "vmess") {
+            val vmessUrl = data.toString()
+            val configId = VmessParser.parse(vmessUrl)?.id
+            if (configId != null) {
+                // Save config and auto-connect
+                val config = VpnStateManager(this).getRawConfigById(configId)
+                if (config != null) {
+                    pendingConfigJson = config.rawConfig
+                    VpnStateManager(this).setConnecting(configId)
+                }
+            }
+        }
+
         setContent {
             MaterialTheme {
                 Scaffold(
                     topBar = {
                         TopAppBar(
-                            title = { Text("Nexus VPN") },
+                            title = { Text("nexus") },
                             colors = TopAppBarDefaults.topAppBarColors(
                                 containerColor = MaterialTheme.colorScheme.primaryContainer
                             )
@@ -63,6 +82,11 @@ class MainActivity : ComponentActivity() {
                                         super.onPageFinished(view, url)
                                         val configs = WebAppInterface(this@MainActivity).getConfigs().toString()
                                         view?.evaluateJavascript("window.loadConfigs('$configs')", null)
+                                        // If pending config from vmess://, auto-connect
+                                        if (pendingConfigJson != null) {
+                                            view?.evaluateJavascript("window.startVpnFromUrl('${pendingConfigJson}')", null)
+                                            pendingConfigJson = null
+                                        }
                                     }
                                 }
 
@@ -111,9 +135,11 @@ class MainActivity : ComponentActivity() {
                 val vmessUrl = configObj.optString("vmessUrl", null)
 
                 // Save raw config as-is for sing-box to interpret later
-                VpnStateManager(context).saveRawConfig(id, name, type, jsonStr)
+                VpnStateManager(context).saveRawConfig(id, name, type, host, port, jsonStr)
+                Toast.makeText(context, "Config disimpan: $name", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
                 e.printStackTrace()
+                Toast.makeText(context, "Gagal simpan config: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -121,6 +147,7 @@ class MainActivity : ComponentActivity() {
         fun deleteConfig(id: String) {
             try {
                 VpnStateManager(context).deleteConfig(id)
+                Toast.makeText(context, "Config dihapus", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -156,9 +183,15 @@ class MainActivity : ComponentActivity() {
             try {
                 val config = VmessParser.parse(vmessUrl)
                 if (config != null) {
-                    // Convert VmessParser config to raw sing-box config
-                    val sbConfig = buildSingBoxOutbound(config)
-                    VpnStateManager(context).saveRawConfig(config.id, config.name, "vmess", sbConfig.toString())
+                    VpnStateManager(context).saveRawConfig(
+                        config.id,
+                        config.name,
+                        config.type,
+                        config.host,
+                        config.port,
+                        config.rawConfig
+                    )
+                    Toast.makeText(context, "VMess config disimpan: ${config.name}", Toast.LENGTH_SHORT).show()
                     return config.id
                 }
             } catch (e: Exception) {
@@ -167,9 +200,9 @@ class MainActivity : ComponentActivity() {
             return ""
         }
 
-        private fun buildSingBoxOutbound(config: com.sigit.modern.vpn_engine.RawVpnConfig): JSONObject {
-            // rawConfig sudah berisi sing-box JSON lengkap dari VMessParser
-            return JSONObject(config.rawConfig)
+        @JavascriptInterface
+        fun importVmessUrl(vmessUrl: String): String {
+            return parseVmess(vmessUrl)
         }
 
         @JavascriptInterface

@@ -23,10 +23,10 @@ class VpnStateManager(private val context: Context) {
 
     enum class State { DISCONNECTED, CONNECTING, CONNECTED, DISCONNECTING, ERROR }
 
-    fun saveRawConfig(id: String, name: String, type: String, rawConfig: String) {
+    fun saveRawConfig(id: String, name: String, type: String, host: String, port: Int, rawConfig: String) {
         val configs = loadRawConfigs().toMutableList()
         val index = configs.indexOfFirst { it.id == id }
-        val newConfig = RawVpnConfig(id, name, type, "", 0, rawConfig)
+        val newConfig = RawVpnConfig(id, name, type, host, port, rawConfig)
         if (index >= 0) {
             configs[index] = newConfig
         } else {
