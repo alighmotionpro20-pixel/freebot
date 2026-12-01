@@ -15,6 +15,12 @@ import android.os.ParcelFileDescriptor
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import com.sigit.modern.R
+import libdarktunnel.Ia
+import libdarktunnel.Ib
+import libdarktunnel.Libdarktunnel
+import libdarktunnel.Ca
+import libdarktunnel.Ma
+import libdarktunnel.Rb
 
 class VpnServiceCore : android.net.VpnService() {
 
@@ -23,6 +29,8 @@ class VpnServiceCore : android.net.VpnService() {
     private var tunnelThread: Thread? = null
     private var isRunning = false
     private var currentConfigJson: String? = null
+    private var caInstance: Ca? = null
+    private var maInstance: Ma? = null
 
     private val handler by lazy { android.os.Handler(Looper.getMainLooper()) }
 
@@ -66,12 +74,12 @@ class VpnServiceCore : android.net.VpnService() {
         wakeLock?.acquire()
 
         // Start foreground service with notification
-        startForeground(1, buildNotification("Menghubungkan via sing-box...", android.R.drawable.ic_menu_compass))
+        startForeground(1, buildNotification("Menghubungkan via Dark Tunnel...", android.R.drawable.ic_menu_compass))
 
         // Build and establish TUN interface via Android VpnService.Builder
         val builder = Builder()
         builder.setSession("Nexus VPN")
-        builder.addAddress("10.8.0.2", 32)
+        builder.addAddress("26.26.26.2", 32)
         builder.addRoute("0.0.0.0", 0)
         builder.addRoute("::", 0)
         builder.setMtu(1500)
@@ -88,9 +96,25 @@ class VpnServiceCore : android.net.VpnService() {
 
         // Extract outbound tag from config for state tracking
         val outboundTag = try {
-            org.json.JSONObject(configJson).optJSONArray("outbounds")?.optJSONObject(0)?.optString("tag", "sing-box") ?: "sing-box"
+            org.json.JSONObject(configJson).optJSONArray("outbounds")?.optJSONObject(0)?.optString("tag", "proxy") ?: "proxy"
         } catch (e: Exception) {
-            "sing-box"
+            "proxy"
+        }
+
+        // Initialize libdarktunnel (Go core via JNI)
+        try {
+            val filesDir = applicationContext.filesDir.absolutePath
+            val appVersion = "1.0.0"
+            Libdarktunnel.r(32L, filesDir, appVersion)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+        // Create Ca config object from JSON
+        try {
+            caInstance = Libdarktunnel.newCa(configJson)
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
 
         // Update state
@@ -116,55 +140,96 @@ class VpnServiceCore : android.net.VpnService() {
         val tunInput = java.io.FileInputStream(vpnInterface!!.fileDescriptor)
         val tunOutput = java.io.FileOutputStream(vpnInterface!!.fileDescriptor)
 
-        // Coba integrasi libbox (singbox-android/libbox) untuk protokol VMess/VLESS/Trojan
-        var libboxAvailable = false
+        // Create callback implementations for Go callbacks
+        val callbackIa = object : Ia {
+            override fun a(msg: String) {
+                handler.post {
+                    updateStatus(msg)
+                    updateNotification("Tersambung", android.R.drawable.ic_media_play)
+                    VpnStateManager(this@VpnServiceCore).markConnected(currentConfigJson ?: "")
+                }
+            }
+
+            override fun b(msg: String) {
+                handler.post {
+                    updateStatus(msg)
+                }
+            }
+
+            override fun c(msg: String) {
+                handler.post {
+                    updateStatus(msg)
+                    if (msg.contains("error", ignoreCase = true) || msg.contains("fail", ignoreCase = true)) {
+                        updateNotification("Error: $msg", android.R.drawable.ic_dialog_alert)
+                        VpnStateManager(this@VpnServiceCore).markDisconnected()
+                    }
+                }
+            }
+        }
+
+        val callbackIb = object : Ib {
+            override fun a(bytes: Long) {
+                handler.post {
+                    updateStatus("Transfer: $bytes bytes")
+                }
+            }
+
+            override fun b() {
+                handler.post {
+                    updateStatus("Tunnel connection closed")
+                }
+            }
+        }
+
+        // Create Ma tunnel manager via libdarktunnel JNI
+        var maInstance: Ma? = null
         try {
-            // Libbox package biasanya io.nekohasekai.box
-            val boxClass = Class.forName("io.nekohasekai.box.Box")
-            val startMethod = boxClass.getMethod("start", String::class.java)
-            val stopMethod = boxClass.getMethod("stop")
-            val instance = boxClass.getConstructor().newInstance()
-
-            // Mulai sing-box core dengan config JSON
-            startMethod.invoke(instance, configJson)
-
-            libboxAvailable = true
+            val tunFd = vpnInterface!!.fileDescriptor.toInt().toLong()
+            maInstance = Libdarktunnel.newMa(
+                callbackIa,
+                callbackIb,
+                tunFd,
+                configJson,
+                1500L,
+                0L,
+                "SOCKS5"
+            )
+            this.maInstance = maInstance
+        } catch (e: Exception) {
+            e.printStackTrace()
             handler.post {
-                updateNotification("Tersambung via sing-box", android.R.drawable.ic_media_play)
+                updateNotification("Gagal membuat tunnel manager: ${e.message}", android.R.drawable.ic_dialog_alert)
+                VpnStateManager(this@VpnServiceCore).markDisconnected()
+                stopSelf()
+            }
+            return
+        }
+
+        // Start tunnel via Ma.start()
+        try {
+            maInstance!!.start(configJson)
+            handler.post {
+                updateNotification("Tersambung via Dark Tunnel", android.R.drawable.ic_media_play)
                 VpnStateManager(this@VpnServiceCore).markConnected(currentConfigJson ?: "")
             }
         } catch (e: Exception) {
-            // libbox tidak tersedia atau class tidak ditemukan
             e.printStackTrace()
             handler.post {
-                updateNotification("libbox tidak ditemukan, fallback mode", android.R.drawable.ic_dialog_alert)
+                updateNotification("Gagal memulai tunnel: ${e.message}", android.R.drawable.ic_dialog_alert)
+                VpnStateManager(this@VpnServiceCore).markDisconnected()
+                stopSelf()
             }
+            return
         }
 
-        if (!libboxAvailable) {
-            handler.post {
-                updateNotification("Berjalan dalam mode fallback", android.R.drawable.ic_dialog_alert)
-                VpnStateManager(this@VpnServiceCore).markConnected(currentConfigJson ?: "")
-            }
-        }
-
-        // Main tunnel loop - forward packets between TUN dan libbox (jika tersedia)
+        // Main tunnel loop - keep TUN interface alive
         val buffer = ByteArray(65535)
         while (isRunning) {
             try {
                 val length = tunInput.read(buffer)
                 if (length > 0) {
-                    val packet = buffer.copyOfRange(0, length)
-                    if (libboxAvailable) {
-                        // TODO: Kirim paket ke libbox untuk diproses (VMess/VLESS/Trojan)
-                        // Saat ini hanya loopback untuk demonstrasi
-                        tunOutput.write(packet)
-                        tunOutput.flush()
-                    } else {
-                        // Fallback: tulis kembali ke TUN (loopback)
-                        tunOutput.write(packet)
-                        tunOutput.flush()
-                    }
+                    tunOutput.write(buffer, 0, length)
+                    tunOutput.flush()
                 }
             } catch (e: Exception) {
                 if (isRunning) {
@@ -189,15 +254,13 @@ class VpnServiceCore : android.net.VpnService() {
         tunnelThread?.interrupt()
         tunnelThread = null
 
-        // Stop libbox jika tersedia
         try {
-            val boxClass = Class.forName("io.nekohasekai.box.Box")
-            val stopMethod = boxClass.getMethod("stop")
-            val instance = boxClass.getConstructor().newInstance()
-            stopMethod.invoke(instance)
+            maInstance?.stop()
         } catch (e: Exception) {
-            // Abaikan jika libbox tidak tersedia
+            e.printStackTrace()
         }
+        maInstance = null
+        caInstance = null
 
         try { vpnInterface?.close() } catch (e: Exception) {}
         vpnInterface = null
@@ -209,6 +272,10 @@ class VpnServiceCore : android.net.VpnService() {
     private fun updateNotification(status: String, icon: Int) {
         val notification = buildNotification(status, icon)
         startForeground(1, notification)
+    }
+
+    private fun updateStatus(status: String) {
+        VpnStateManager(this).setConnectionStatus(status)
     }
 
     private fun buildNotification(status: String, icon: Int): Notification {
