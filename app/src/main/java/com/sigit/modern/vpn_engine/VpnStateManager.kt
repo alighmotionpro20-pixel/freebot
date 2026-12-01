@@ -29,10 +29,10 @@ data class VpnConfig(
 
 class VpnStateManager(private val context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("NexusVPNPrefs", Context.MODE_PRIVATE)
-    private const val KEY_CONFIGS = "vpn_configs"
-    private const val KEY_ACTIVE_CONFIG_ID = "vpn_active_config_id"
-    private const val KEY_CONNECTION_STATE = "vpn_connection_state"
-    private const val KEY_CONNECTION_STATUS = "vpn_connection_status"
+    private val KEY_CONFIGS = "vpn_configs"
+    private val KEY_ACTIVE_CONFIG_ID = "vpn_active_config_id"
+    private val KEY_CONNECTION_STATE = "vpn_connection_state"
+    private val KEY_CONNECTION_STATUS = "vpn_connection_status"
 
     enum class State { DISCONNECTED, CONNECTING, CONNECTED, DISCONNECTING, ERROR }
 
@@ -97,7 +97,7 @@ class VpnStateManager(private val context: Context) {
     }
 
     fun getConnectionState(): State {
-        return State.valueOf(prefs.getString(KEY_CONNECTION_STATE, State.DISCONNECTED.name))
+        return State.valueOf(prefs.getString(KEY_CONNECTION_STATE, State.DISCONNECTED.name) ?: State.DISCONNECTED.name)
     }
 
     fun setConnectionStatus(status: String) {
@@ -105,7 +105,7 @@ class VpnStateManager(private val context: Context) {
     }
 
     fun getConnectionStatus(): String {
-        return prefs.getString(KEY_CONNECTION_STATUS, "Terputus")
+        return prefs.getString(KEY_CONNECTION_STATUS, "Terputus") ?: "Terputus"
     }
 
     fun markConnected(configId: String) {

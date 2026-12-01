@@ -73,7 +73,7 @@ class SshTunnel(
         tunnelThread?.start()
     }
 
-    private fun forwardPacket(packet: ByteArray, length: Int) {
+    internal fun forwardPacket(packet: ByteArray, length: Int) {
         try {
             // Open a direct-tcpip channel through SSH to forward traffic
             val channel = session!!.openChannel("direct-tcpip") as ChannelDirectTCPIP

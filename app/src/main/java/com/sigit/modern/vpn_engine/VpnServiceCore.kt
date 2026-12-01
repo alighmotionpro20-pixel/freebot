@@ -8,7 +8,9 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
@@ -23,7 +25,7 @@ class VpnServiceCore : android.net.VpnService() {
     private var isRunning = false
     private var currentConfig: VpnConfig? = null
 
-    private val handler = android.os.Handler(Looper.getMainLooper())
+    private val handler by lazy { android.os.Handler(Looper.getMainLooper()) }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val configJson = intent?.getStringExtra("CONFIG_JSON") ?: ""
