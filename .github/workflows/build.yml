@@ -16,6 +16,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Debug cat build.gradle
+        run: cat app/build.gradle && echo "---END---"
+
       - name: Setup Java JDK 17
         uses: actions/setup-java@v5
         with:
