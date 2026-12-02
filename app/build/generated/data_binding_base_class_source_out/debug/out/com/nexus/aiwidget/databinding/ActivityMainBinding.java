@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.viewbinding.ViewBinding;
@@ -25,11 +26,15 @@ public final class ActivityMainBinding implements ViewBinding {
   @NonNull
   public final Button btnOpenSettings;
 
+  @NonNull
+  public final TextView txtWidgetStatus;
+
   private ActivityMainBinding(@NonNull LinearLayout rootView, @NonNull Button btnLaunchFloating,
-      @NonNull Button btnOpenSettings) {
+      @NonNull Button btnOpenSettings, @NonNull TextView txtWidgetStatus) {
     this.rootView = rootView;
     this.btnLaunchFloating = btnLaunchFloating;
     this.btnOpenSettings = btnOpenSettings;
+    this.txtWidgetStatus = txtWidgetStatus;
   }
 
   @Override
@@ -71,7 +76,14 @@ public final class ActivityMainBinding implements ViewBinding {
         break missingId;
       }
 
-      return new ActivityMainBinding((LinearLayout) rootView, btnLaunchFloating, btnOpenSettings);
+      id = R.id.txtWidgetStatus;
+      TextView txtWidgetStatus = ViewBindings.findChildViewById(rootView, id);
+      if (txtWidgetStatus == null) {
+        break missingId;
+      }
+
+      return new ActivityMainBinding((LinearLayout) rootView, btnLaunchFloating, btnOpenSettings,
+          txtWidgetStatus);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

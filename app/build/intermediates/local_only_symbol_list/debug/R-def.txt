@@ -27,6 +27,7 @@ id etApiKey
 id etBaseUrl
 id etModels
 id swHideWidget
+id txtWidgetStatus
 id widget_badge
 id widget_bubble
 id widget_close_btn

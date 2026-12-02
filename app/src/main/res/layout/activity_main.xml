@@ -46,4 +46,13 @@
         android:text="Aktifkan Widget"
         style="@style/Widget.NexusAIWidget.Button" />
 
+    <TextView
+        android:id="@+id/txtWidgetStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Status: Belum diaktifkan"
+        android:textSize="14sp"
+        android:textColor="@color/color_text_secondary" />
+
 </LinearLayout>

@@ -45,14 +45,13 @@ class FloatingWidgetService : Service() {
     }
 
     private fun showBubble() {
-        // Jika widget disembunyikan (hide = 00), jangan tampilkan
+        // Jika widget disembunyikan (hide = 00) atau tidak diaktifkan, jangan tampilkan
         if (!Prefs.isWidgetEnabled() || Prefs.isWidgetHidden()) {
             return
         }
 
         bubbleView = LayoutInflater.from(this).inflate(R.layout.widget_layout, null, false)
-        val bv = bubbleView!!
-        panelView = bv.findViewById(R.id.widget_panel)
+        panelView = bubbleView?.findViewById(R.id.widget_panel)
 
         bubbleParams = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -113,7 +112,9 @@ class FloatingWidgetService : Service() {
         bubbleFrame?.setOnTouchListener(touchListener)
         panel?.setOnTouchListener(touchListener)
 
-        windowManager.addView(bubbleView!!, bubbleParams!!)
+        bubbleView?.let { bv ->
+            windowManager.addView(bv, bubbleParams!!)
+        }
     }
 
     private fun togglePanel() {
@@ -128,7 +129,9 @@ class FloatingWidgetService : Service() {
         isPanelOpen = true
         hideHandler.removeCallbacks(hideRunnable)
         bubbleParams?.alpha = 1.0f
-        windowManager?.updateViewLayout(bubbleView!!, bubbleParams!!)
+        bubbleView?.let { bv ->
+            windowManager?.updateViewLayout(bv, bubbleParams!!)
+        }
 
         panelParams = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -145,9 +148,14 @@ class FloatingWidgetService : Service() {
 
         panelView?.alpha = 0f
         panelView?.translationX = 320f
-        windowManager?.addView(panelView!!, panelParams!!)
-
-        panelView?.animate()?.alpha(1f)?.translationX(0f)?.setDuration(250)?.start()
+        panelView?.let { pv ->
+            windowManager?.addView(pv, panelParams!!)
+            pv.animate()
+                .alpha(1f)
+                .translationX(0f)
+                .setDuration(250)
+                .start()
+        }
     }
 
     private fun collapsePanel() {
