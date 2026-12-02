@@ -9,14 +9,6 @@ on:
 
 jobs:
   test:
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        api-level: [30]
-        target: [google_apis]
-        arch: [x86]
-
     runs-on: ubuntu-latest
 
     steps:
@@ -32,13 +24,13 @@ jobs:
       - name: Run Android Emulator Tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api-level }}
-          target: ${{ matrix.target }}
-          arch: ${{ matrix.arch }}
-          profile: pixel_4
+          api-level: 28
+          target: google_apis
+          arch: x86
+          profile: pixel_2
           force-avd-creation: true
           disable-animations: true
-          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -no-boot-anim
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -no-boot-anim -no-accel
           emulator-boot-timeout: 600
           script: ./gradlew connectedDebugAndroidTest --no-daemon
 
@@ -46,7 +38,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results-api-${{ matrix.api-level }}
+          name: test-results-api-28
           path: app/build/reports/androidTests/connected/*.html
           retention-days: 7
 
