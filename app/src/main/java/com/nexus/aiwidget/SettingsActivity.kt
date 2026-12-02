@@ -4,6 +4,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Button
+import android.widget.CompoundButton
+import android.widget.Switch
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.textfield.TextInputEditText
@@ -13,8 +15,9 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var etApiKey: TextInputEditText
     private lateinit var etBaseUrl: TextInputEditText
     private lateinit var etModels: TextInputEditText
-    private lateinit var btnSave: android.widget.Button
-    private lateinit var btnLaunch: android.widget.Button
+    private lateinit var btnSave: Button
+    private lateinit var btnLaunch: Button
+    private lateinit var swHideWidget: Switch
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,6 +34,19 @@ class SettingsActivity : AppCompatActivity() {
         etApiKey.setText(Prefs.getApiKey() ?: "")
         etBaseUrl.setText(Prefs.getBaseUrl() ?: "")
         etModels.setText(Prefs.getModels() ?: "")
+
+        // Widget hide toggle: true = widget disembunyikan (00), false = widget tampil
+        swHideWidget = findViewById(R.id.swHideWidget)
+        val isHidden = Prefs.isWidgetHidden()
+        swHideWidget.isChecked = isHidden
+        swHideWidget.setOnCheckedChangeListener { _, isChecked ->
+            Prefs.setWidgetHidden(isChecked)
+            if (isChecked) {
+                Toast.makeText(this, "Widget disembunyikan (00)", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "Widget ditampilkan", Toast.LENGTH_SHORT).show()
+            }
+        }
 
         btnSave.setOnClickListener {
             val apiKey = etApiKey.text.toString().trim()

@@ -13,6 +13,8 @@
     <string name="widget_input_hint">Ketik pertanyaan di sini…</string>
     <string name="widget_send">Kirim</string>
     <string name="widget_close">Tutup</string>
+    <string name="widget_hide">Sembunyikan Widget (00)</string>
+    <string name="widget_show">Widget Ditampilkan</string>
     <string name="permission_dialog_title">Izinkan Tampilan di Atas Aplikasi Lain</string>
     <string name="permission_dialog_message">Aplikasi ini memerlukan izin tampil di atas aplikasi lain agar widget mengambang dapat berfungsi. Silakan izinkan di pengaturan.</string>
     <string name="permission_granted">Izinkan</string>

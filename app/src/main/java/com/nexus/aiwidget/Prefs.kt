@@ -10,6 +10,7 @@ object Prefs {
     const val KEY_BASE_URL = "base_url"
     const val KEY_MODELS = "models"
     const val KEY_WIDGET_ENABLED = "widget_enabled"
+    const val KEY_WIDGET_HIDDEN = "widget_hidden"
 
     private var prefs: SharedPreferences? = null
 
@@ -28,4 +29,7 @@ object Prefs {
 
     fun isWidgetEnabled(): Boolean = prefs?.getBoolean(KEY_WIDGET_ENABLED, false) ?: false
     fun setWidgetEnabled(value: Boolean) = prefs?.edit()?.putBoolean(KEY_WIDGET_ENABLED, value)?.apply()
+
+    fun isWidgetHidden(): Boolean = prefs?.getBoolean(KEY_WIDGET_HIDDEN, false) ?: false
+    fun setWidgetHidden(value: Boolean) = prefs?.edit()?.putBoolean(KEY_WIDGET_HIDDEN, value)?.apply()
 }

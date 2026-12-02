@@ -26,6 +26,7 @@ id btnSave
 id etApiKey
 id etBaseUrl
 id etModels
+id swHideWidget
 id widget_badge
 id widget_bubble
 id widget_close_btn
@@ -52,8 +53,10 @@ string permission_granted
 string save_button
 string settings_title
 string widget_close
+string widget_hide
 string widget_input_hint
 string widget_send
+string widget_show
 string widget_title
 style Theme.NexusAIWidget
 style Widget.NexusAIWidget.Button

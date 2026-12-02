@@ -50,6 +50,15 @@
             android:inputType="text" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/swHideWidget"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Sembunyikan Widget (00)"
+        android:textOff="Sembunyikan Widget (00)"
+        android:textOn="Widget Ditampilkan" />
+
     <Button
         android:id="@+id/btnSave"
         android:layout_width="match_parent"

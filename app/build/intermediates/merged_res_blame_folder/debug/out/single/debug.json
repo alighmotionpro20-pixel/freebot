@@ -1,94 +1,98 @@
 [
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/mipmap-anydpi-v26/ic_launcher.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/mipmap-hdpi_ic_launcher.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/mipmap-hdpi/ic_launcher.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/mipmap-xhdpi_ic_launcher_round.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/mipmap-xhdpi/ic_launcher_round.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/drawable_widget_bubble_bg.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/drawable/widget_bubble_bg.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/drawable_ic_widget_bg.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/drawable/ic_widget_bg.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/mipmap-mdpi_ic_launcher_round.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/mipmap-mdpi/ic_launcher_round.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/mipmap-xxxhdpi_ic_launcher.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/mipmap-xxxhdpi/ic_launcher.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/mipmap-xxxhdpi_ic_launcher_round.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/mipmap-xxxhdpi/ic_launcher_round.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/layout_widget_layout.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/layout/widget_layout.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/mipmap-xxhdpi_ic_launcher.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/mipmap-xxhdpi/ic_launcher.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/mipmap-xhdpi_ic_launcher.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/mipmap-xhdpi/ic_launcher.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/layout_widget_layout.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/layout/widget_layout.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/drawable_widget_panel_bg.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/drawable/widget_panel_bg.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/drawable_ic_model.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/drawable/ic_model.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/drawable_ic_widget.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/drawable/ic_widget.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/layout_activity_main.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/layout/activity_main.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/mipmap-mdpi_ic_launcher.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/mipmap-mdpi/ic_launcher.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/mipmap-xxxhdpi_ic_launcher.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/mipmap-xxxhdpi/ic_launcher.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/mipmap-hdpi_ic_launcher_round.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/mipmap-hdpi/ic_launcher_round.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/drawable_ic_widget.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/drawable/ic_widget.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/mipmap-xxxhdpi_ic_launcher_round.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/mipmap-xxxhdpi/ic_launcher_round.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/drawable_ic_widget_bg.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/drawable/ic_widget_bg.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/layout_activity_main.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/layout/activity_main.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/mipmap-anydpi-v26/ic_launcher.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/drawable_widget_badge_bg.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/drawable/widget_badge_bg.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/layout_activity_settings.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/layout/activity_settings.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/mipmap-xxhdpi_ic_launcher.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/mipmap-xxhdpi/ic_launcher.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/mipmap-xhdpi_ic_launcher_round.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/mipmap-xhdpi/ic_launcher_round.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/mipmap-hdpi_ic_launcher.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/mipmap-hdpi/ic_launcher.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/mipmap-xxhdpi_ic_launcher_round.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/mipmap-xxhdpi/ic_launcher_round.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/drawable_ic_model.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/drawable/ic_model.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/drawable_widget_badge_bg.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/drawable/widget_badge_bg.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/mipmap-xxhdpi_ic_launcher_round.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/mipmap-xxhdpi/ic_launcher_round.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/drawable_ic_link.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/drawable/ic_link.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/drawable_ic_link.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/drawable/ic_link.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/drawable_ic_close.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/drawable/ic_close.xml"
+    },
+    {
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/mipmap-mdpi_ic_launcher.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/mipmap-mdpi/ic_launcher.xml"
+    },
+    {
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/drawable_widget_panel_bg.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/drawable/widget_panel_bg.xml"
+    },
+    {
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/mipmap-xhdpi_ic_launcher.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/mipmap-xhdpi/ic_launcher.xml"
+    },
+    {
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/mipmap-hdpi_ic_launcher_round.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/mipmap-hdpi/ic_launcher_round.xml"
     },
     {
         "merged": "com.nexus.aiwidget.app-merged_res-31:/layout_activity_settings.xml.flat",
         "source": "com.nexus.aiwidget.app-main-33:/layout/activity_settings.xml"
     },
     {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/drawable_widget_bubble_bg.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/drawable/widget_bubble_bg.xml"
-    },
-    {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/drawable_ic_close.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/drawable/ic_close.xml"
-    },
-    {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/mipmap-mdpi_ic_launcher_round.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/mipmap-mdpi/ic_launcher_round.xml"
-    },
-    {
-        "merged": "com.nexus.aiwidget.app-merged_res-31:/drawable_ic_key.xml.flat",
-        "source": "com.nexus.aiwidget.app-main-33:/drawable/ic_key.xml"
+        "merged": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-merged_res-31:/drawable_ic_key.xml.flat",
+        "source": "/data/home/.gradle/daemon/8.6/com.nexus.aiwidget.app-main-33:/drawable/ic_key.xml"
     }
 ]

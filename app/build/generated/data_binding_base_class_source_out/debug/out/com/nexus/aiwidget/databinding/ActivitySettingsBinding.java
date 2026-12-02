@@ -8,6 +8,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.viewbinding.ViewBinding;
 import androidx.viewbinding.ViewBindings;
 import com.google.android.material.textfield.TextInputEditText;
@@ -35,15 +36,20 @@ public final class ActivitySettingsBinding implements ViewBinding {
   @NonNull
   public final TextInputEditText etModels;
 
+  @NonNull
+  public final SwitchCompat swHideWidget;
+
   private ActivitySettingsBinding(@NonNull LinearLayout rootView, @NonNull Button btnLaunchWidget,
       @NonNull Button btnSave, @NonNull TextInputEditText etApiKey,
-      @NonNull TextInputEditText etBaseUrl, @NonNull TextInputEditText etModels) {
+      @NonNull TextInputEditText etBaseUrl, @NonNull TextInputEditText etModels,
+      @NonNull SwitchCompat swHideWidget) {
     this.rootView = rootView;
     this.btnLaunchWidget = btnLaunchWidget;
     this.btnSave = btnSave;
     this.etApiKey = etApiKey;
     this.etBaseUrl = etBaseUrl;
     this.etModels = etModels;
+    this.swHideWidget = swHideWidget;
   }
 
   @Override
@@ -103,8 +109,14 @@ public final class ActivitySettingsBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.swHideWidget;
+      SwitchCompat swHideWidget = ViewBindings.findChildViewById(rootView, id);
+      if (swHideWidget == null) {
+        break missingId;
+      }
+
       return new ActivitySettingsBinding((LinearLayout) rootView, btnLaunchWidget, btnSave,
-          etApiKey, etBaseUrl, etModels);
+          etApiKey, etBaseUrl, etModels, swHideWidget);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

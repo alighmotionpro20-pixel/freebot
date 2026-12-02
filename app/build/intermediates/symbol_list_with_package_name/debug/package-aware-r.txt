@@ -3527,6 +3527,7 @@ id stretch
 id submenuarrow
 id submit_area
 id supportScrollUp
+id swHideWidget
 id tabMode
 id tag_accessibility_actions
 id tag_accessibility_clickable_spans
@@ -3982,8 +3983,10 @@ string side_sheet_accessibility_pane_title
 string side_sheet_behavior
 string status_bar_notification_info_overflow
 string widget_close
+string widget_hide
 string widget_input_hint
 string widget_send
+string widget_show
 string widget_title
 style AlertDialog_AppCompat
 style AlertDialog_AppCompat_Light

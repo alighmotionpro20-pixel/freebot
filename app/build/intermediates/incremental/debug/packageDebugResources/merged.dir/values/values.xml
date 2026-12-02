@@ -24,8 +24,10 @@
     <string name="save_button">Simpan</string>
     <string name="settings_title">Pengaturan AI</string>
     <string name="widget_close">Tutup</string>
+    <string name="widget_hide">Sembunyikan Widget (00)</string>
     <string name="widget_input_hint">Ketik pertanyaan di sini…</string>
     <string name="widget_send">Kirim</string>
+    <string name="widget_show">Widget Ditampilkan</string>
     <string name="widget_title">AI Assistant</string>
     <style name="Theme.NexusAIWidget" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/color_primary</item>
