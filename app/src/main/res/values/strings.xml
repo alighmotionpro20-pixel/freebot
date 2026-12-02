@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Nexus AI Widget</string>
+    <string name="settings_title">Pengaturan AI</string>
+    <string name="api_key_label">API Key</string>
+    <string name="api_key_hint">Masukkan API Key Anda</string>
+    <string name="base_url_label">Base URL</string>
+    <string name="base_url_hint">https://api.example.com/v1</string>
+    <string name="models_label">Models (pisahkan koma)</string>
+    <string name="models_hint">gpt-4o, claude-3, gemini-pro</string>
+    <string name="save_button">Simpan</string>
+    <string name="launch_widget">Aktifkan Widget Mengambang</string>
+    <string name="widget_title">AI Assistant</string>
+    <string name="widget_input_hint">Ketik pertanyaan di sini…</string>
+    <string name="widget_send">Kirim</string>
+    <string name="widget_close">Tutup</string>
+    <string name="permission_dialog_title">Izinkan Tampilan di Atas Aplikasi Lain</string>
+    <string name="permission_dialog_message">Aplikasi ini memerlukan izin tampil di atas aplikasi lain agar widget mengambang dapat berfungsi. Silakan izinkan di pengaturan.</string>
+    <string name="permission_granted">Izinkan</string>
+</resources>

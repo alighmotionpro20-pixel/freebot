@@ -1,0 +1,14 @@
+[
+    {
+        "merged": "com.nexus.aiwidget.app-mergeDebugResources-30:/layout/activity_main.xml",
+        "source": "com.nexus.aiwidget.app-main-33:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.nexus.aiwidget.app-mergeDebugResources-30:/layout/widget_layout.xml",
+        "source": "com.nexus.aiwidget.app-main-33:/layout/widget_layout.xml"
+    },
+    {
+        "merged": "com.nexus.aiwidget.app-mergeDebugResources-30:/layout/activity_settings.xml",
+        "source": "com.nexus.aiwidget.app-main-33:/layout/activity_settings.xml"
+    }
+]
