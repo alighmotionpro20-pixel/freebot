@@ -11,7 +11,7 @@ jobs:
   test:
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 1
       matrix:
         api-level: [30]
         target: [google_apis]
@@ -28,19 +28,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: 17
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          api-level: 30
-          build-tools: 34.0.0
-          ndk: 27.2.12479018
-
-      - name: Accept Android SDK licenses
-        run: |
-          mkdir -p $ANDROID_HOME/licenses
-          echo -e "\n8933bad161af4178b1185d1a37fbf41ea5269c55" > $ANDROID_HOME/licenses/android-sdk-license
-          echo -e "\nd56f5187479451eabf01fb78af6dfcb131a6481e" >> $ANDROID_HOME/licenses/android-sdk-license
 
       - name: Run Android Emulator Tests
         uses: reactivecircus/android-emulator-runner@v2
