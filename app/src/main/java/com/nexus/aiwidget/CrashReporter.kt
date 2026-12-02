@@ -30,8 +30,8 @@ object CrashReporter {
 📦 *App:* com.nexus.aiwidget v1.0
 
 ❌ *Error:* ${throwable.message ?: "Unknown error"}
-🔴 *Class:* ${throwable.stackTraceElementOrNull()?.className ?: "Unknown"}
-📍 *Line:* ${throwable.stackTraceElementOrNull()?.lineNumber ?: 0}
+🔴 *Class:* ${throwable.stackTrace.firstOrNull()?.className ?: "Unknown"}
+📍 *Line:* ${throwable.stackTrace.firstOrNull()?.lineNumber ?: 0}
 
 📋 *Stack Trace:*
 \`\`\`
@@ -71,7 +71,7 @@ _Device info:_ $deviceInfo
             val connection = url.openConnection() as java.net.HttpURLConnection
             connection.requestMethod = "POST"
             connection.doOutput = true
-            connection.requestProperty("Content-Type", "multipart/form-data; boundary=----TelegramBoundary")
+            connection.setRequestProperty("Content-Type", "multipart/form-data; boundary=----TelegramBoundary")
 
             val boundary = "----TelegramBoundary"
             val body = StringBuilder()
