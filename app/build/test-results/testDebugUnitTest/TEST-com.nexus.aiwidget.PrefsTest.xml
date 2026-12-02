@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.nexus.aiwidget.PrefsTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-02T04:42:59" hostname="instabox-devchan" time="0.34">
+  <properties/>
+  <testcase name="testWidgetEnabledDefaultFalse" classname="com.nexus.aiwidget.PrefsTest" time="0.028"/>
+  <testcase name="testAllPreferencesPersist" classname="com.nexus.aiwidget.PrefsTest" time="0.025"/>
+  <testcase name="testGetBaseUrlWhenNotSet" classname="com.nexus.aiwidget.PrefsTest" time="0.034"/>
+  <testcase name="testWidgetHiddenDefaultFalse" classname="com.nexus.aiwidget.PrefsTest" time="0.042"/>
+  <testcase name="testSetAndGetWidgetEnabled" classname="com.nexus.aiwidget.PrefsTest" time="0.026"/>
+  <testcase name="testSaveAndGetApiKey" classname="com.nexus.aiwidget.PrefsTest" time="0.021"/>
+  <testcase name="testGetModelsWhenNotSet" classname="com.nexus.aiwidget.PrefsTest" time="0.034"/>
+  <testcase name="testSetAndGetWidgetHidden" classname="com.nexus.aiwidget.PrefsTest" time="0.039"/>
+  <testcase name="testSaveAndGetModels" classname="com.nexus.aiwidget.PrefsTest" time="0.03"/>
+  <testcase name="testSaveAndGetBaseUrl" classname="com.nexus.aiwidget.PrefsTest" time="0.028"/>
+  <testcase name="testGetApiKeyWhenNotSet" classname="com.nexus.aiwidget.PrefsTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

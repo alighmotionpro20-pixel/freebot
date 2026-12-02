@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.nexus.aiwidget.MainActivityTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-02T04:42:59" hostname="instabox-devchan" time="0.237">
+  <properties/>
+  <testcase name="testStatusShowsEnabled" classname="com.nexus.aiwidget.MainActivityTest" time="0.033"/>
+  <testcase name="testWidgetEnabledDefaultFalse" classname="com.nexus.aiwidget.MainActivityTest" time="0.025"/>
+  <testcase name="testAllSettingsPersist" classname="com.nexus.aiwidget.MainActivityTest" time="0.03"/>
+  <testcase name="testWidgetHiddenDefaultFalse" classname="com.nexus.aiwidget.MainActivityTest" time="0.032"/>
+  <testcase name="testStatusShowsNotEnabledInitially" classname="com.nexus.aiwidget.MainActivityTest" time="0.032"/>
+  <testcase name="testStatusShowsHidden" classname="com.nexus.aiwidget.MainActivityTest" time="0.029"/>
+  <testcase name="testSetAndGetWidgetEnabled" classname="com.nexus.aiwidget.MainActivityTest" time="0.029"/>
+  <testcase name="testSetAndGetWidgetHidden" classname="com.nexus.aiwidget.MainActivityTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

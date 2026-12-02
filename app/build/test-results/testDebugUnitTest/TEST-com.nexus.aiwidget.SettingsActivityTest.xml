@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.nexus.aiwidget.SettingsActivityTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-02T04:42:57" hostname="instabox-devchan" time="2.231">
+  <properties/>
+  <testcase name="testAllSettingsPersist" classname="com.nexus.aiwidget.SettingsActivityTest" time="1.907"/>
+  <testcase name="testGetBaseUrlWhenNotSet" classname="com.nexus.aiwidget.SettingsActivityTest" time="0.04"/>
+  <testcase name="testToggleHideWidgetOn" classname="com.nexus.aiwidget.SettingsActivityTest" time="0.027"/>
+  <testcase name="testLaunchWidgetSetsEnabled" classname="com.nexus.aiwidget.SettingsActivityTest" time="0.028"/>
+  <testcase name="testGetModelsWhenNotSet" classname="com.nexus.aiwidget.SettingsActivityTest" time="0.032"/>
+  <testcase name="testSaveAndGetModels" classname="com.nexus.aiwidget.SettingsActivityTest" time="0.031"/>
+  <testcase name="testSaveAndGetBaseUrl" classname="com.nexus.aiwidget.SettingsActivityTest" time="0.041"/>
+  <testcase name="testToggleHideWidgetOff" classname="com.nexus.aiwidget.SettingsActivityTest" time="0.045"/>
+  <testcase name="testSaveAndRetrieveApiKey" classname="com.nexus.aiwidget.SettingsActivityTest" time="0.036"/>
+  <testcase name="testGetApiKeyWhenNotSet" classname="com.nexus.aiwidget.SettingsActivityTest" time="0.042"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
